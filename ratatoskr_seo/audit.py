@@ -19,6 +19,8 @@ AI_CRAWLERS = [
 # Overviews and AI Mode use Googlebot; Google-Extended only controls Gemini training and grounding (Google's
 # crawler docs, read 2026-12-08: developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers).
 SEARCH_CRAWLERS = ["Googlebot", "Bingbot"]
+# Model-training crawlers: blocking them is the owner's choice and does not remove the site from AI search answers.
+TRAINING_CRAWLERS = {"GPTBot", "ClaudeBot", "Google-Extended", "Google-CloudVertexBot"}
 NON_LOCAL = {"organization", "corporation", "ngo", "educationalorganization"}
 BUSINESS_TYPES = {
     "organization", "localbusiness", "dentist", "physician", "medicalbusiness", "medicalclinic", "plumber",
@@ -463,9 +465,16 @@ def chk_robots(ctx: Ctx) -> list[Finding]:
                            srch))
     bad = blocked_ai_agents(ctx.profile, s.robots_text, s.robots_status)
     if bad:
-        out.append(Finding("robots-ai-crawlers-blocked", "high", "/robots.txt",
-                           f"robots.txt blocks {len(bad)} AI crawler(s), so answer engines cannot read the site.",
-                           [f"blocked: {a}" for a in bad], ["robots-ai-allow"]))
+        answer = [a for a in bad if a not in TRAINING_CRAWLERS]
+        if answer:  # search and answer bots: blocking them keeps the site out of AI answers
+            out.append(Finding("robots-ai-crawlers-blocked", "high", "/robots.txt",
+                               f"robots.txt blocks {len(answer)} AI search crawler(s), so answer engines cannot read the site.",
+                               [f"blocked: {a}" for a in bad], ["robots-ai-allow"]))
+        else:  # model-training bots only: a business choice, so it is reported, not ranked as a defect
+            out.append(Finding("robots-ai-crawlers-blocked", "low", "/robots.txt",
+                               f"robots.txt blocks {len(bad)} AI training crawler(s). That keeps your pages out of model training; "
+                               "AI search answers are unaffected. Allow them only if you want that.",
+                               [f"blocked: {a}" for a in bad], ["robots-ai-allow"]))
     return out
 
 

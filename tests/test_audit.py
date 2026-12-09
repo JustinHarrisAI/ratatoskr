@@ -130,6 +130,13 @@ class AuditChecks(unittest.TestCase):
         brand = '<script type="application/ld+json">{"@type":"Organization","name":"Acme Test","logo":"/l.png"}</script>'
         self.assertNotIn(("jsonld-business-incomplete", OWN), run({OWN: page_html(head=brand)}))  # a publisher node is not a listing
 
+    def test_training_crawlers_are_low(self):
+        from tests.helpers import site_from
+        from ratatoskr_seo.audit import run_audit
+        sev = lambda rb: {f.severity for f in run_audit(P, site_from(P, {OWN: page_html()}, robots=rb)) if f.check == "robots-ai-crawlers-blocked"}  # noqa: E731
+        self.assertEqual(sev("User-agent: GPTBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n"), {"low"})
+        self.assertEqual(sev("User-agent: OAI-SearchBot\nDisallow: /\n"), {"high"})
+
     def test_robots_ai_crawlers(self):
         got = run({OWN: page_html()}, robots="User-agent: GPTBot\nDisallow: /\n")
         self.assertIn(("robots-ai-crawlers-blocked", "/robots.txt"), got)

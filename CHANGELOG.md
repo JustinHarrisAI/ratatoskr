@@ -2,6 +2,10 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.5] - 2026-12-08
+
+- Blocking only model-training crawlers (GPTBot, ClaudeBot, Google-Extended, Google-CloudVertexBot) is reported as low severity: it is your choice and does not remove you from AI search answers. Blocking search and answer crawlers stays high.
+
 ## [0.1.4] - 2026-12-08
 
 - Every version on main is tagged `vX.Y.Z` and released with its changelog section as the notes, so you can pin one: `pipx install git+https://github.com/JustinHarrisAI/ratatoskr@v0.1.4`.

@@ -41,7 +41,7 @@ ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout --open-pr
 
 ```
 pipx install git+https://github.com/JustinHarrisAI/ratatoskr
-# or pin a release: pipx install git+https://github.com/JustinHarrisAI/ratatoskr@v0.1.4 (see Releases and CHANGELOG.md)
+# or pin a release: pipx install git+https://github.com/JustinHarrisAI/ratatoskr@v0.1.5 (see Releases and CHANGELOG.md)
 ratatoskr audit --profile site-profile.yaml
 ratatoskr --help
 ```
