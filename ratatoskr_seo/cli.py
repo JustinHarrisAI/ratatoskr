@@ -31,7 +31,28 @@ def _profile(a):
 
 
 def cmd_onboard(a) -> int:
-    return onboard.run(a.answers, a.from_, a.out, a.base_url)
+    return onboard.run(a.answers, a.from_, a.out, a.base_url, a.url, a.name, a.city)
+
+
+def cmd_demo(a) -> int:
+    """Audit a bundled sample site with planted problems: one command, no keys, no second terminal."""
+    from .devserver import serve_in_thread
+    demo = Path(__file__).resolve().parent / "data" / "demo"
+    srv, base = serve_in_thread(demo / a.site)
+    try:
+        prof = Path(a.out) / "site-profile.yaml"
+        prof.parent.mkdir(parents=True, exist_ok=True)
+        rc = onboard.run(None, str(demo / f"{a.site}.yaml"), str(prof), base)
+        if rc:
+            return rc
+        res = api.run_audit_job(api.load(str(prof), base), Path(a.out), base, 200, 0.0, 15.0)
+        print(f"Ratatoskr demo audit of a sample {a.site.replace('-', ' ')} site with planted problems")
+        for i, line in enumerate(res["summary"], 1):
+            print(f"  {i}. {line}")
+        print(f"Report: {res['md']}\nNext: ratatoskr onboard --url https://your-site.example, then ratatoskr audit --profile site-profile.yaml")
+        return 0
+    finally:
+        srv.shutdown()
 
 
 def cmd_audit(a) -> int:
@@ -54,14 +75,18 @@ def cmd_fix(a) -> int:
                           a.apply, a.open_pr, a.dry_run)
     print("\n".join(res["lines"]))
     print(f"Diffs and fixes.json are in {res['out']}.")
-    if res["result"]["stats"]["applied"]:
+    if res["result"]["stats"]["applied"] and not a.dry_run:
         print(f"Applied to the working tree: {', '.join(res['result']['stats']['files_changed']) or 'nothing'}.")
     else:
         print("Nothing was written to your repo. Add --apply to write the changes, or --open-pr to open a pull request.")
     if res["pr"]:
         pr = res["pr"]
-        if pr["ok"]:
-            print(f"Pull request: {pr.get('pr') or 'dry run on branch ' + pr.get('branch', '')}")
+        if pr["ok"] and pr.get("dry_run"):
+            print(f"Pull request preview (dry run, nothing pushed): {pr['title']}")
+            print(f"  repo {pr['repo']}, branch {pr['branch']}, {len(pr['files'])} file(s): {', '.join(pr['files'])}")
+            print("  " + pr["body"].strip().replace("\n", "\n  "))
+        elif pr["ok"]:
+            print(f"Pull request: {pr.get('pr')}")
         else:
             print(f"Pull request not opened: {pr['reason']}")
     return 0
@@ -118,6 +143,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--from", dest="from_", help="validate and copy an existing profile, for example examples/profiles/dental-clinic.yaml")
     s.add_argument("--out", default="site-profile.yaml")
     s.add_argument("--base-url", help="crawl this origin instead of https://<domain>")
+    s.add_argument("--url", help="draft the profile from this live home page, no questions asked")
+    s.add_argument("--name", help="with --url: business name (default: from the page title)")
+    s.add_argument("--city", help="with --url: city of the main location")
     s.set_defaults(fn=cmd_onboard)
 
     def common(sp, crawl_opts=True):
@@ -126,6 +154,11 @@ def build_parser() -> argparse.ArgumentParser:
             sp.add_argument("--base-url", help="crawl this origin instead of the profile's")
             sp.add_argument("--max-pages", type=int, default=200)
             sp.add_argument("--delay", type=float, default=0.2, help="seconds between requests (default 0.2)")
+
+    s = sub.add_parser("demo", help="audit a bundled sample site, no keys, one command")
+    s.add_argument("--site", default="plumbing-company", choices=["plumbing-company", "dental-clinic"])
+    s.add_argument("--out", default="ratatoskr-out/demo")
+    s.set_defaults(fn=cmd_demo)
 
     s = sub.add_parser("audit", help="crawl the site and write report.md and report.json")
     common(s)

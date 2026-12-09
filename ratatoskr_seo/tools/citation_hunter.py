@@ -17,8 +17,8 @@ Best URL per term = the weakest cited rival to displace. Gap phrases: 2 and 3 wo
 answers (rival page phrases first) the owner page lacks. No paid call here; the map's Wallet guards spend.
 
 Usage: citation_hunter.py --map <dir>/rival-map.json --domain example.com --out <dir>
-       [--keywords <brain>/work/seo/keywords.md --name "Example" --runs 2 --cap 0.50] [--gsc-property P]
-Writes <out>/citation-hunt.json and <out>/citation-hunt.md. Client agnostic: the Brain supplies every fact.
+       [--keywords <keywords.md> --name "Example" --runs 2 --cap 0.50] [--gsc-property P]
+Writes <out>/citation-hunt.json and <out>/citation-hunt.md. Client agnostic: the inputs supply every fact.
 """
 import argparse, collections, html, json, math, os, pathlib, re, subprocess, sys, urllib.request  # noqa: E401
 import concurrent.futures as cf

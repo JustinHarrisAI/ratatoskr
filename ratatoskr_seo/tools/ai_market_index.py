@@ -8,7 +8,7 @@ by the top 3 hosts), and which host types win (directory, forum, video, business
 Market level: which hosts the engines trust across every service, and how many business sites
 ever earn a citation. Output is market research for the business running it; no client data.
 
-Usage: ai_market_index.py --services "plumber,roofer" --city "Las Vegas" --out <dir> [--cap 0.20]
+Usage: ai_market_index.py --services "plumber,roofer" --city "Austin" --out <dir> [--cap 0.20]
 """
 import argparse
 import collections

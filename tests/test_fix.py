@@ -113,7 +113,9 @@ class FixTests(unittest.TestCase):
         res = {"fixes": [], "stats": {"files_changed": ["a.html"]}}
         self.assertFalse(fx.open_pr(P, Path("."), res, dry_run=True, env={})["ok"])
         withrepo = profile(site_repo="acme/site")
-        self.assertIn("GITHUB_TOKEN", fx.open_pr(withrepo, Path("."), res, dry_run=True, env={})["reason"])
+        self.assertIn("GITHUB_TOKEN", fx.open_pr(withrepo, Path("."), res, dry_run=False, env={})["reason"])
+        preview = fx.open_pr(withrepo, Path("."), res, dry_run=True, env={})  # a preview needs no token
+        self.assertTrue(preview["ok"] and preview["dry_run"] and preview["files"] == ["a.html"] and preview["title"])
         r = fx.open_pr(withrepo, Path("."), res, dry_run=True, env={"GITHUB_TOKEN": "t"})
         self.assertTrue(r["ok"] and r["dry_run"])
         self.assertTrue(r["branch"].startswith("ratatoskr/"))

@@ -97,7 +97,7 @@ class MoneyTests(unittest.TestCase):
 class CliTests(Quiet):
     def test_parser_has_every_command(self):
         sub = cli.build_parser()._subparsers._group_actions[0].choices
-        self.assertEqual(sorted(sub), ["audit", "evals", "fix", "gate", "mcp", "onboard", "visibility", "xray"])
+        self.assertEqual(sorted(sub), ["audit", "demo", "evals", "fix", "gate", "mcp", "onboard", "visibility", "xray"])
 
     def test_invalid_profile_exit_code(self):
         with tempfile.TemporaryDirectory() as td:

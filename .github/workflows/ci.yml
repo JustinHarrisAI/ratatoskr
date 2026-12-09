@@ -36,6 +36,8 @@ jobs:
         run: git clone --depth 1 https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} fresh
       - name: Install from the clone
         run: cd fresh && python -m pip install .
+      - name: README quick start (ratatoskr demo)
+        run: cd fresh && ratatoskr demo --out /tmp/demo && test -s /tmp/demo/report.md && grep -q '^- \[' /tmp/demo/report.md
       - name: Onboard and audit each sample profile
         run: |
           set -euo pipefail

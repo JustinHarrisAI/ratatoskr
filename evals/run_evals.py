@@ -4,7 +4,7 @@
 For each fixture site: serve it on 127.0.0.1, onboard from the matching example profile, audit, score
 recall and precision against planted.json, propose fixes on a temp copy, apply them, re-audit.
 Then the blog gate cases, an MCP handshake, and the no-keys paths of visibility and xray.
-Writes evals/results.json. Exit 1 if any case fails.
+Writes ratatoskr-out/evals/results.json (git-ignored). Exit 1 if any case fails.
 """
 from __future__ import annotations
 
@@ -210,7 +210,9 @@ def main() -> int:
     out["cases_passed"], out["cases_total"] = passed, len(CASES)
     out["details"] = res["details"]
     out["cases"] = CASES
-    (ROOT / "evals" / "results.json").write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+    res_file = ROOT / "ratatoskr-out" / "evals" / "results.json"
+    res_file.parent.mkdir(parents=True, exist_ok=True)
+    res_file.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
     print(json.dumps({k: v for k, v in out.items() if k not in ("cases", "details")}, indent=2, sort_keys=True))
     return 0 if passed == len(CASES) else 1
 

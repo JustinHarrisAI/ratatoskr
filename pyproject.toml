@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ratatoskr-seo"
-version = "0.1.0"
+version = "0.1.1"
 description = "Ratatoskr: an SEO and AI-search agent. Audits a site, proposes safe fixes as pull requests, and reports AI answer visibility."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -35,4 +35,4 @@ include-package-data = true
 include = ["ratatoskr_seo*"]
 
 [tool.setuptools.package-data]
-ratatoskr_seo = ["data/*.json", "tools/*.md", "tools/*.py"]
+ratatoskr_seo = ["data/*.json", "data/demo/*.yaml", "data/demo/**/*", "tools/*.md", "tools/*.py"]

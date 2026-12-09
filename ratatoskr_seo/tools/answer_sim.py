@@ -6,7 +6,7 @@ per term via ai_rival_map's Wallet, --serp). Pages are cut into passages and sco
 dense embeddings (BAAI/bge-small-en-v1.5, local CPU) over the term and 3 paraphrases, answer claim coverage, and
 extractability (answer-first opening, headings, lists, term in title), z-scored per pool. Logistic regression is
 judged leave-one-term-out (AUC, precision at k), also without claim features (they partly restate the label).
-Fit:      answer_sim.py --keywords <brain>/work/seo/keywords.md --domain example.com --raw <rival-map>/raw --out <dir>
+Fit:      answer_sim.py --keywords <keywords.md> --domain example.com --raw <rival-map>/raw --out <dir>
           [--serp --cap 0.25 --floor 5.00 | --refit]   (--refit reuses the last fit's pools: no spend)
 Rehearse: answer_sim.py --out <dir> --term "<term>" --candidate <draft.html|.md|URL>  (score a draft before it ships)
 Writes <out>/answer-sim.json, answer-sim.md and a page cache <out>/pages.json. Client agnostic.

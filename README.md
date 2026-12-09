@@ -7,14 +7,29 @@ Free checks run first. Paid data engines run only when you add keys, and they ne
 ## Five minute start
 
 ```
-pipx install git+https://github.com/JustinHarrisAI/ratatoskr    # or: pip install -e .  from a clone
-ratatoskr onboard                                                  # answer a few questions, get site-profile.yaml
-ratatoskr audit --profile site-profile.yaml                        # report.md and report.json in ./ratatoskr-out/<date>/
+git clone https://github.com/JustinHarrisAI/ratatoskr && cd ratatoskr
+python3 -m venv .venv && . .venv/bin/activate && pip install -e .
+ratatoskr demo                                          # audits a bundled sample site with planted problems, no keys
 ```
 
-Needs Python 3.10 or newer. The only required dependency is PyYAML.
+Needs Python 3.10 or newer. The only required dependency is PyYAML. `ratatoskr demo` prints the top findings and writes `ratatoskr-out/demo/report.md`.
 
-No site handy? Try a sample: `ratatoskr onboard --from examples/profiles/dental-clinic.yaml --base-url http://127.0.0.1:8765` in one terminal, `python scripts/serve_fixture.py fixtures/sites/dental-clinic --port 8765` in another, then run the audit.
+Then run it on your own site:
+
+```
+ratatoskr onboard --url https://your-site.example       # drafts site-profile.yaml from your home page and menu
+ratatoskr audit --profile site-profile.yaml             # report.md and report.json in ./ratatoskr-out/<date>/
+```
+
+Open `site-profile.yaml` after the draft and correct the money terms (the searches that bring paying customers, one page each) and the city. `ratatoskr onboard` with no flags asks the questions in a terminal instead.
+
+Safe fixes become a pull request, never a push to your live site:
+
+```
+ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout                       # preview diffs, change nothing
+ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout --open-pr --dry-run   # show the pull request it would open
+ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout --open-pr             # needs GITHUB_TOKEN and site_repo in the profile
+```
 
 ## Four ways to use it
 
@@ -120,7 +135,7 @@ Everything lands in `./ratatoskr-out/<date>/` unless you pass `--out`.
 python evals/run_evals.py
 ```
 
-No keys, no network beyond localhost. It serves two fixture sites that have planted problems, audits them, scores recall and precision against `planted.json`, proposes and applies fixes and re-audits, runs the blog gate cases, does an MCP handshake, and checks the no-keys paths. It writes `evals/results.json` and exits 1 if any case fails.
+No keys, no network beyond localhost. It serves two fixture sites that have planted problems, audits them, scores recall and precision against `planted.json`, proposes and applies fixes and re-audits, runs the blog gate cases, does an MCP handshake, and checks the no-keys paths. It writes `ratatoskr-out/evals/results.json` and exits 1 if any case fails.
 
 ## Help and custom work
 

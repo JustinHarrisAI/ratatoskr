@@ -1,0 +1,7 @@
+{
+  "redirects": {
+    "/emergency-visit/": "/emergency-dentist/",
+    "/old-emergency/": "/emergency-visit/"
+  },
+  "status": {}
+}

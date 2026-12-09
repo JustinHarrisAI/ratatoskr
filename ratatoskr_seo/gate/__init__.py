@@ -1,6 +1,6 @@
 """The blog gate: should this post be written?
 
-Wraps the pure decision functions copied from the JHAI blog-gate skill (blog_gate_reference.py).
+Wraps the pure decision functions in blog_gate_reference.py.
 A candidate comes from outside evidence (keyword suggestions, related keywords, People Also Ask,
 Reddit or Quora questions) and carries a search volume. Search Console never sources a candidate.
 """
@@ -134,7 +134,7 @@ def run_gate(profile: Profile, post: str, query: str | None = None, volume: int 
         "sources": srcs, "volume": vol, "paa_serps": int(paa_serps if paa_serps is not None else meta.get("paa_serps", 0) or 0),
         "regulated": profile.regulated, "brand_names": profile.competitor_names(), "own_names": [profile.name],
     }
-    line = decide_candidate(d, dict(CALIBRATED)).replace("review=R10", "review=regulated").replace("R10,", "regulated,")
+    line = decide_candidate(d, dict(CALIBRATED))
     out = parse_line(line)
     key = out["code"]
     reason = REASONS.get(key) or REASONS.get(key.split(" reason=")[0], "")

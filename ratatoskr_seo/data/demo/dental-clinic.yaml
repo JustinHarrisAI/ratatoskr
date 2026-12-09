@@ -1,0 +1,48 @@
+domain: brightsmile-dental.example
+name: Brightsmile Dental
+schema_type: Dentist
+regulated: true
+services:
+  - Dental implants
+  - Teeth whitening
+  - Clear aligners
+  - Emergency dental care
+  - Family dentistry
+locations:
+  - name: Springfield office
+    street: 120 Maple Court
+    city: Springfield
+    region: ST
+    postal_code: "00101"
+    phone: (555) 010-0142
+money_terms:
+  - term: family dentist
+    owner_page: /
+    primary: true
+  - term: dental implants
+    owner_page: /services/dental-implants/
+  - term: teeth whitening
+    owner_page: /services/teeth-whitening/
+  - term: clear aligners
+    owner_page: /services/clear-aligners/
+  - term: emergency dentist
+    owner_page: /emergency-dentist/
+competitors:
+  - name: SmileWorks Dental
+    host: smileworks-dental.example
+  - name: Harbor Dental Group
+    host: harbordental.example
+voice: Calm and plain. Explain the procedure, the time it takes and what it costs before asking anyone to book.
+claim_rules:
+  banned_claims:
+    - best
+    - guaranteed
+    - painless
+    - cure
+  required_disclaimers:
+    - text: Results vary. Talk with your dentist about whether this treatment is right for you.
+      applies_to:
+        - money
+autofix: []
+robots:
+  keep_blocked: []

@@ -1,0 +1,7 @@
+{
+  "redirects": {
+    "/drain-service/": "/services/drain-cleaning/",
+    "/old-drains/": "/drain-service/"
+  },
+  "status": {}
+}

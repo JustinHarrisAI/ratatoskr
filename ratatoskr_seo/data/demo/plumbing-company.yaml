@@ -1,0 +1,47 @@
+domain: rapidflow-plumbing.example
+name: Rapidflow Plumbing
+schema_type: Plumber
+regulated: false
+services:
+  - Water heater repair
+  - Drain cleaning
+  - Sewer line repair
+  - Emergency plumbing
+locations:
+  - name: Riverton shop
+    street: 48 Mill Road
+    city: Riverton
+    region: ST
+    postal_code: "00202"
+    phone: (555) 010-0177
+money_terms:
+  - term: water heater repair
+    owner_page: /services/water-heater-repair/
+    primary: true
+  - term: drain cleaning
+    owner_page: /services/drain-cleaning/
+  - term: sewer line repair
+    owner_page: /services/sewer-line-repair/
+  - term: emergency plumber
+    owner_page: /emergency-plumber/
+competitors:
+  - name: Blue Pipe Plumbing
+    host: bluepipe-plumbing.example
+  - name: Ironside Rooter
+    host: ironside-rooter.example
+voice: Direct and practical. Say what the job costs, how long it takes and what the customer should do first.
+claim_rules:
+  banned_claims:
+    - cheapest
+    - best
+    - 100% guaranteed
+    - number one
+  required_disclaimers:
+    - text: Prices vary by job. You get a written quote before any work begins.
+      applies_to:
+        - /services/
+autofix:
+  - alt-text
+  - viewport
+robots:
+  keep_blocked: []

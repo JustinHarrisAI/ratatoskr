@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reference decision functions for the blog gate.
 
-Copied from the JHAI blog-gate skill (skills/blog-gate/tests/blog_gate_reference.py), MIT-compatible
+Pure decision functions of the blog gate, MIT-compatible
 pure python. Trimmed at publish time: the test runner and the NODES table are left out; every
 decision function is unchanged. Thresholds are the CALIBRATED set from the skill.
 
@@ -169,7 +169,7 @@ def is_home_owner(owner):
 
 
 def parent_sort_key(t, n):
-    """R4 parent order among qualifying terms (smallest key wins): most shared stems; owner not the home page;
+    """Parent order among qualifying terms (smallest key wins): most shared stems; owner not the home page;
     primary (bool, default false); highest gsc_impr (int, default 0); owner URL a to z; term text a to z."""
     return (-n, is_home_owner(t["owner"]), not t.get("primary"), -(t.get("gsc_impr") or 0), t["owner"], t.get("term") or "")
 
@@ -306,7 +306,7 @@ def decide_candidate(d, cfg):
     money_terms, pages, register_stems, location_tokens, query_tokens, near_me, used_this_month, accepted_before,
     unverified, impressions_28d = impressions of the rows whose stem set equals the candidate's, 0 when none) plus
     sources [..], volume (int or null; null is UNVERIFIED, never 0), paa_serps (int), regulated (true, false or null; a write on
-    a regulated site carries review=R10, null on a would-be write is UNVERIFIED). Money terms may carry primary (bool) and gsc_impr (int).
+    a regulated site carries review=regulated, null on a would-be write is UNVERIFIED). Money terms may carry primary (bool) and gsc_impr (int).
     dates_with_impr is not used.
     Order, first failing check stops: 0 unreadable or volume missing; 1 evidence (volume floor, or paa with zero volume
     on paa_zero_serps SERPs); 2 money term collision; 3 owner-serves, page-serves, register collision, single stem;
@@ -317,7 +317,7 @@ def decide_candidate(d, cfg):
     max(|residual & slug stems|, |residual & H1 stems|) * 100 >= 50 * |residual| AND it also holds at least one stem the
     candidate shares with the parent term (location stems dropped from the term as in check 4) in its slug or H1 stems;
     a page on another topic that only repeats the residual does not count); 8 ceiling, then regulated flag, then write.
-    The write line is `write parent=<owner>` plus ` review=` and the comma joined flags: R10 (regulated true), then
+    The write line is `write parent=<owner>` plus ` review=` and the comma joined flags: regulated (regulated true), then
     brand-unchecked (brand_names null or missing). Batch overlap is group_overlap, run after this over the whole run."""
     q = d["query"]
     sources = set(d.get("sources") or [])
@@ -376,7 +376,7 @@ def decide_candidate(d, cfg):
     reg = d.get("regulated")
     if reg is None:
         return f"gate:{q} UNVERIFIED: regulated flag unreadable"
-    flags = (["R10"] if reg is True else []) + (["brand-unchecked"] if d.get("brand_names") is None else [])
+    flags = (["regulated"] if reg is True else []) + (["brand-unchecked"] if d.get("brand_names") is None else [])
     return f"gate:{q} write parent={parent['owner']}" + (" review=" + ",".join(flags) if flags else "")
 
 
@@ -388,7 +388,7 @@ def _rank_key(d):
 
 
 def group_overlap(lines_and_inputs, cfg):
-    """Batch overlap (R2, T8f), run once per run AFTER decide_candidate over the whole run.
+    """Batch overlap, run once per run AFTER decide_candidate over the whole run.
     Input: list of (line, d) pairs, one per candidate, in run order: line = decide_candidate's line, d = its input
     record. Run decide_candidate with the ceiling off (cfg with ceiling None) so that group_overlap applies the
     ceiling to winners only. Only pairs whose line is a write are grouped; every other line passes through.

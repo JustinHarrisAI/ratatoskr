@@ -2,6 +2,14 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-09
+
+- `ratatoskr demo`: one command audits a bundled sample site, no keys and no second terminal.
+- `ratatoskr onboard --url`: drafts a profile from a live home page and its menu, no terminal needed.
+- `ratatoskr fix --open-pr --dry-run` prints the pull request it would open (title, branch, files, body), with no token.
+- Evals write to `ratatoskr-out/evals/results.json` and no longer change tracked files.
+- Plain wording in the gate and tool docs.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added
@@ -9,7 +17,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Stdlib crawler that reads robots.txt, the sitemap and internal links, with a polite delay and a per-request timeout.
 - Deterministic audit with 29 checks, each with an id, a severity, evidence and a fix kind. Reports in markdown and JSON.
 - Safe fix proposals as unified diffs against a local checkout, each re-checked by re-running its audit check, with claim rules enforced. Optional pull request through `gh`. Never pushes to a default branch.
-- Blog gate, built on the pure decision functions of the JHAI blog-gate skill.
+- Blog gate, built on pure, tested decision functions.
 - AI-answer visibility report: free checks always, paid sections with DataForSEO keys, cap and floor enforced after a free balance read.
 - X-ray wrapper with a free home page term discovery fallback.
 - MCP server over stdio with five tools, standard library only.

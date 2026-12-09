@@ -1,4 +1,4 @@
-# Copied from the JHAI blog-gate skill (skills/blog-gate/tests/snowball_en.py), unchanged.
+# English Snowball stemmer, unchanged from the reference implementation.
 import re
 
 STOP_WORDS = frozenset("""i me my myself we our ours ourselves you you're you've you'll you'd your yours

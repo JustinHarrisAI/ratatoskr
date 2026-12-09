@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """AI rival map: who the answer engines cite for each money term, and what they search for behind it.
 
-For every money term in a Brain's work/seo/keywords.md (Primary rows by default), ask three engines
+For every money term in a keywords.md file (Primary rows by default), ask three engines
 the bare term: Google AI Mode (DataForSEO SERP ai_mode), Perplexity sonar with web search (DataForSEO
 LLM Responses) and ChatGPT (DataForSEO LLM Scraper, web search on). --runs N samples each term and
 engine N times, since AI answers vary run to run. Record every cited URL and host, the answer text,
 whether the business's own domain is cited, whether its name appears in the answer text, and the
 fan-out queries the engine ran. Then rank rival domains by how many terms and engines cite them.
 
-Money guard (RULES.md R5 shape): the balance is read first (free); a paid call is refused when the
+Money guard: the balance is read first (free); a paid call is refused when the
 balance minus spend would drop under --floor or the run total would pass --cap. Every call's cost
 is logged. Credentials come from DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD and go to curl on stdin.
 
-Usage: ai_rival_map.py --keywords <brain>/work/seo/keywords.md --domain example.com --name "Example"
+Usage: ai_rival_map.py --keywords <keywords.md> --domain example.com --name "Example"
        --out <dir> [--all] [--runs 1] [--cap 2.00] [--floor 5.00] [--dry-run]
-Writes <out>/rival-map.json and <out>/rival-map.md. Client agnostic: the Brain supplies every fact.
+Writes <out>/rival-map.json and <out>/rival-map.md. Client agnostic: the inputs supply every fact.
 """
 import argparse, base64, collections, json, os, pathlib, re, subprocess, tempfile, threading, urllib.parse  # noqa: E401
 import concurrent.futures as cf
@@ -76,7 +76,7 @@ class Wallet:
             self.total += EST
         try:
             d = self.http("POST", path, [task])
-        except Exception as e:  # noqa: BLE001 (one attempt; R3 forbids loops)
+        except Exception as e:  # noqa: BLE001 (one attempt; no retry loops)
             d = {"status_code": None, "status_message": str(e)[:150], "cost": 0.0}
         cost = float(d.get("cost") or 0.0)
         with self.lock:
