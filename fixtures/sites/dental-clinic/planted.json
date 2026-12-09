@@ -65,6 +65,11 @@
     "detail": "image has no alt attribute"
   },
   {
+    "check": "jsonld-business-incomplete",
+    "url": "/emergency-dentist/",
+    "detail": "Dentist node has no address or telephone"
+  },
+  {
     "check": "jsonld-invalid",
     "url": "/about/",
     "detail": "JSON-LD has a trailing comma"
@@ -123,6 +128,11 @@
     "check": "sitemap-url-not-200",
     "url": "/promo-2022/",
     "detail": "sitemap URL returns 404"
+  },
+  {
+    "check": "snippet-blocked",
+    "url": "/services/dental-implants/",
+    "detail": "main content wrapped in data-nosnippet"
   },
   {
     "check": "thin-content",

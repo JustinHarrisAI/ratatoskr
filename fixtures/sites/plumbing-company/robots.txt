@@ -11,4 +11,7 @@ Disallow: /
 User-agent: GoogleOther
 Disallow: /
 
+User-agent: Googlebot
+Disallow: /services/water-heater-repair/
+
 Sitemap: https://rapidflow-plumbing.example/sitemap.xml

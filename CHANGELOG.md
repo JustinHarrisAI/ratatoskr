@@ -2,6 +2,13 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-08
+
+- Audit: robots.txt that keeps Googlebot or Bingbot off a money page (search and AI answers both lose it; Google-Extended alone does not count).
+- Audit: snippet controls that hide a page from AI answers: `nosnippet`, `max-snippet:0`, or `data-nosnippet` covering half or more of the main text.
+- Audit: a local business JSON-LD block missing name or address (required by Google for LocalBusiness rich results), labelled as a validity fix rather than a citation gain.
+- The sample sites plant one more of each, 65 problems in all.
+
 ## [0.1.2] - 2026-12-08
 
 - README: the sample profiles are explained (made-up `.example` businesses, see them audited with `ratatoskr demo --site`), what `--repo` points at, a sample fix walkthrough on the bundled site, and `gate`'s required flags.

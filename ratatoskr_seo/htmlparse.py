@@ -18,6 +18,7 @@ class Doc:
     title: str | None = None
     meta: dict = field(default_factory=dict)
     robots_meta: list = field(default_factory=list)
+    nosnippet_share: float = 0.0  # share of the main text inside data-nosnippet elements
     canonical: str | None = None
     viewport: bool = False
     h1s: list = field(default_factory=list)
@@ -39,12 +40,23 @@ class Doc:
         return len(re.findall(r"[A-Za-z0-9']+", self.main_text))
 
     @property
+    def snippet_blocked(self) -> list[str]:
+        """Controls that keep most of the page's text out of Google snippets, AI Overviews and AI Mode."""
+        why = [f"robots meta: {t}" for t in self.robots_meta if t == "nosnippet" or t.replace(" ", "") == "max-snippet:0"]
+        if self.nosnippet_share >= 0.5:
+            why.append(f"data-nosnippet covers {self.nosnippet_share:.0%} of the main text")
+        return why
+
+    @property
     def noindex(self) -> bool:
         return any("noindex" in t or t == "none" for t in self.robots_meta)
 
 
 def clean(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
+
+
+NOSNIP = "\x00nosnippet"  # marker kept in the open-tag stack for elements with data-nosnippet
 
 
 class _Parser(HTMLParser):
@@ -58,6 +70,8 @@ class _Parser(HTMLParser):
         self.has_main = False
         self.body_text: list[str] = []
         self.main_text: list[str] = []
+        self.ns_main: list[str] = []
+        self.ns_body: list[str] = []
         self.all_text: list[str] = []
         self.p_buf: list[str] | None = None
         self.p_ok = False
@@ -84,6 +98,8 @@ class _Parser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v if v is not None else "") for k, v in attrs}
         classes = set(a.get("class", "").lower().split())
+        if "data-nosnippet" in a:
+            classes = classes | {NOSNIP}
         if tag == "html":
             self.doc.lang = a.get("lang")
         elif tag == "meta":
@@ -186,9 +202,14 @@ class _Parser(HTMLParser):
         if "title" in anc or "head" in anc:
             return
         if not (anc & {"nav", "footer", "aside", "header"}):
+            ns = NOSNIP in self._classes()
             self.body_text.append(data)
+            if ns:
+                self.ns_body.append(data)
             if "main" in anc:
                 self.main_text.append(data)
+                if ns:
+                    self.ns_main.append(data)
 
     def result(self) -> Doc:
         d = self.doc
@@ -196,6 +217,9 @@ class _Parser(HTMLParser):
             d.lede = self.lede_fallback
         d.main_text = clean(" ".join(self.main_text if self.has_main else self.body_text))
         d.full_text = clean(" ".join(self.all_text))
+        ns = clean(" ".join(self.ns_main if self.has_main else self.ns_body))
+        words = lambda s: len(re.findall(r"[A-Za-z0-9']+", s))  # noqa: E731
+        d.nosnippet_share = round(words(ns) / words(d.main_text), 3) if words(d.main_text) else 0.0
         return d
 
 

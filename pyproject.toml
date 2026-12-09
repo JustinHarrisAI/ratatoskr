@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ratatoskr-seo"
-version = "0.1.2"
+version = "0.1.3"
 description = "Ratatoskr: an SEO and AI-search agent. Audits a site, proposes safe fixes as pull requests, and reports AI answer visibility."
 readme = "README.md"
 requires-python = ">=3.10"

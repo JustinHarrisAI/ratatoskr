@@ -102,6 +102,34 @@ class AuditChecks(unittest.TestCase):
         self.assertIn(("broken-internal-link", OWN), got)
         self.assertIn(("http-status", "/gone/"), got)
 
+    def test_robots_search_crawler_blocked(self):
+        got = run({OWN: page_html()}, robots=f"User-agent: Googlebot\nDisallow: {OWN}\n")
+        self.assertIn(("robots-search-crawler-blocked", "/robots.txt"), got)
+        self.assertNotIn(("robots-ai-crawlers-blocked", "/robots.txt"), got)  # Googlebot is search, not an AI-only crawler
+        self.assertNotIn(("robots-search-crawler-blocked", "/robots.txt"), run({OWN: page_html()}, robots="User-agent: Googlebot\nDisallow: /admin/\n"))
+        # Google-Extended controls Gemini training only; blocking it must not read as a search block
+        self.assertNotIn(("robots-search-crawler-blocked", "/robots.txt"), run({OWN: page_html()}, robots="User-agent: Google-Extended\nDisallow: /\n"))
+
+    def test_snippet_blocked(self):
+        for head, extra in (('<meta name="robots" content="max-snippet:0">', ""), ('<meta name="robots" content="nosnippet">', "")):
+            self.assertIn(("snippet-blocked", OWN), run({OWN: page_html(head=head)}))
+        wrapped = page_html().replace("<main>", "<main data-nosnippet>", 1)
+        self.assertIn(("snippet-blocked", OWN), run({OWN: wrapped}))
+        div = page_html().replace("<main>", "<main><div data-nosnippet>", 1).replace("</main>", "</div></main>", 1)
+        self.assertIn(("snippet-blocked", OWN), run({OWN: div}))  # a wrapper div hides the page just the same
+        small = page_html(extra="<p><span data-nosnippet>internal note</span></p>")  # a small span is a normal use
+        self.assertNotIn(("snippet-blocked", OWN), run({OWN: small}))
+        self.assertNotIn(("snippet-blocked", OWN), run({OWN: page_html(head='<meta name="robots" content="max-snippet:160">')}))
+
+    def test_jsonld_business_incomplete(self):
+        part = '<script type="application/ld+json">{"@type":"Plumber","name":"Acme Test"}</script>'
+        self.assertIn(("jsonld-business-incomplete", OWN), run({OWN: page_html(head=part)}))
+        full = ('<script type="application/ld+json">{"@type":"Plumber","name":"Acme Test","telephone":"555-010-0100",'
+                '"address":{"@type":"PostalAddress","streetAddress":"1 Main St"}}</script>')
+        self.assertNotIn(("jsonld-business-incomplete", OWN), run({OWN: page_html(head=full)}))
+        brand = '<script type="application/ld+json">{"@type":"Organization","name":"Acme Test","logo":"/l.png"}</script>'
+        self.assertNotIn(("jsonld-business-incomplete", OWN), run({OWN: page_html(head=brand)}))  # a publisher node is not a listing
+
     def test_robots_ai_crawlers(self):
         got = run({OWN: page_html()}, robots="User-agent: GPTBot\nDisallow: /\n")
         self.assertIn(("robots-ai-crawlers-blocked", "/robots.txt"), got)

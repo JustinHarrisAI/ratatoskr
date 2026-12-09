@@ -15,6 +15,11 @@ AI_CRAWLERS = [
     "GPTBot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "ClaudeBot", "Claude-SearchBot",
     "Google-Extended", "GoogleOther", "Google-CloudVertexBot",
 ]
+# Search crawlers: blocking these removes pages from search and from the AI answers built on it. Google's AI
+# Overviews and AI Mode use Googlebot; Google-Extended only controls Gemini training and grounding (Google's
+# crawler docs, read 2026-12-08: developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers).
+SEARCH_CRAWLERS = ["Googlebot", "Bingbot"]
+NON_LOCAL = {"organization", "corporation", "ngo", "educationalorganization"}
 BUSINESS_TYPES = {
     "organization", "localbusiness", "dentist", "physician", "medicalbusiness", "medicalclinic", "plumber",
     "homeandconstructionbusiness", "generalcontractor", "electrician", "hvacbusiness", "locksmith",
@@ -61,6 +66,9 @@ class Finding:
 
 
 # ---------- text helpers ----------
+
+LOCAL_TYPES = BUSINESS_TYPES - NON_LOCAL
+
 
 def _tok(w: str) -> str:
     if len(w) > 4 and w.endswith("ies"):
@@ -189,6 +197,17 @@ def chk_canonical(ctx, path, page):
     return []
 
 
+def chk_snippet(ctx, path, page):
+    why = page.doc.snippet_blocked
+    if not why or page.noindex:
+        return []
+    owner = ctx.is_owner(path)
+    terms = ctx.terms_for(path)
+    return [Finding("snippet-blocked", "high" if owner else "medium", path,
+                    "A snippet control hides this page's text, so Google cannot quote it in results, AI Overviews or AI Mode.",
+                    why, term=terms[0] if terms else None)]
+
+
 def chk_noindex_money(ctx, path, page):
     if ctx.is_owner(path) and page.noindex:
         terms = ", ".join(ctx.terms_for(path))
@@ -257,6 +276,21 @@ def chk_jsonld(ctx, path, page):
             invalid.append((i, str(e)[:80]))
     for i, err in invalid:
         out.append(Finding("jsonld-invalid", "medium", path, "A JSON-LD block does not parse.", [f"block {i + 1}: {err}"], ["jsonld"], data={"block": i}))
+    for raw in d.jsonld:
+        try:
+            nodes = list(jsonld_nodes(raw))
+        except ValueError:
+            continue
+        for n in nodes:
+            if not any(t.lower() in LOCAL_TYPES for t in node_types(n)):  # publisher or brand Organizations are fine thin
+                continue
+            gone = [k for k in ("name", "address") if not n.get(k)]  # required for LocalBusiness rich results
+            if gone:
+                rec = [] if n.get("telephone") else ["recommended and absent: telephone"]
+                out.append(Finding("jsonld-business-incomplete", "medium", path,
+                                   "A local business JSON-LD block lacks " + " and ".join(gone) + ", which Google requires for "
+                                   "LocalBusiness rich results. This is a validity fix; studies found no citation lift from schema alone.",
+                                   [f"type: {', '.join(node_types(n))}", f"missing: {', '.join(gone)}"] + rec))
     if path == "/" and not invalid and not any(t in BUSINESS_TYPES for t in valid_types):
         out.append(Finding("jsonld-missing-business", "medium", path, "The home page has no LocalBusiness or Organization JSON-LD.",
                            [f"types found: {', '.join(sorted(set(valid_types))) or 'none'}"], ["jsonld"]))
@@ -356,7 +390,7 @@ def chk_cannibal(ctx, path, page):
     return out
 
 
-PAGE_CHECKS = [chk_title, chk_meta, chk_h1, chk_canonical, chk_noindex_money, chk_money_term, chk_answer_first,
+PAGE_CHECKS = [chk_title, chk_meta, chk_h1, chk_canonical, chk_noindex_money, chk_snippet, chk_money_term, chk_answer_first,
                chk_alt, chk_jsonld, chk_nap, chk_mixed, chk_viewport, chk_thin, chk_claims, chk_cannibal]
 
 
@@ -408,14 +442,31 @@ def blocked_ai_agents(profile: Profile, robots_text: str | None, status: int) ->
     return out
 
 
+def blocked_search_paths(profile: Profile, robots_text: str | None) -> list[str]:
+    if not robots_text:
+        return []
+    rp = RobotFileParser()
+    rp.parse(robots_text.splitlines())
+    rp.modified()
+    keep = set(profile.keep_blocked)
+    return [f"{a} cannot fetch {p}" for a in SEARCH_CRAWLERS if a.lower() not in keep
+            for p in ["/"] + sorted(profile.owner_paths()) if not rp.can_fetch(a, p)]
+
+
 def chk_robots(ctx: Ctx) -> list[Finding]:
     s = ctx.site
+    out = []
+    srch = blocked_search_paths(ctx.profile, s.robots_text)
+    if srch:
+        out.append(Finding("robots-search-crawler-blocked", "high", "/robots.txt",
+                           "robots.txt keeps a search crawler off money pages, which removes them from search and from the AI answers built on it.",
+                           srch))
     bad = blocked_ai_agents(ctx.profile, s.robots_text, s.robots_status)
     if bad:
-        return [Finding("robots-ai-crawlers-blocked", "high", "/robots.txt",
-                        f"robots.txt blocks {len(bad)} AI crawler(s), so answer engines cannot read the site.",
-                        [f"blocked: {a}" for a in bad], ["robots-ai-allow"])]
-    return []
+        out.append(Finding("robots-ai-crawlers-blocked", "high", "/robots.txt",
+                           f"robots.txt blocks {len(bad)} AI crawler(s), so answer engines cannot read the site.",
+                           [f"blocked: {a}" for a in bad], ["robots-ai-allow"]))
+    return out
 
 
 # ---------- site level checks ----------

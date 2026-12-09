@@ -120,9 +120,19 @@
     "detail": "PerplexityBot, OAI-SearchBot, Claude-SearchBot and GoogleOther blocked"
   },
   {
+    "check": "robots-search-crawler-blocked",
+    "url": "/robots.txt",
+    "detail": "Googlebot disallowed from /services/water-heater-repair/, an owner page"
+  },
+  {
     "check": "sitemap-url-not-200",
     "url": "/old-coupon/",
     "detail": "sitemap URL returns 404"
+  },
+  {
+    "check": "snippet-blocked",
+    "url": "/services/drain-cleaning/",
+    "detail": "robots meta max-snippet:0 on an owner page"
   },
   {
     "check": "thin-content",
