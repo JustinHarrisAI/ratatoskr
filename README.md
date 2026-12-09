@@ -23,7 +23,7 @@ ratatoskr audit --profile site-profile.yaml             # report.md and report.j
 
 Open `site-profile.yaml` after the draft and correct the money terms (the searches that bring paying customers, one page each) and the city. `ratatoskr onboard` with no flags asks the questions in a terminal instead.
 
-The two profiles in `examples/profiles/` describe made-up businesses on `.example` domains. They show what a finished profile looks like; auditing them directly fails on DNS. To see each one audited, run `ratatoskr demo --site plumbing-company` or `ratatoskr demo --site dental-clinic`, which serve the matching sample site locally.
+The two profiles in `examples/profiles/` describe made-up businesses on `.example` domains. They show what a finished profile looks like; auditing them directly only reports that the made-up domains do not resolve. To see each one audited, run `ratatoskr demo --site plumbing-company` or `ratatoskr demo --site dental-clinic`, which serve the matching sample site locally.
 
 Safe fixes become a pull request, never a push to your live site. `--repo` is your local git checkout of the files that build the site (for a static site, the folder whose pages match your URLs). Try it on the bundled sample first:
 
@@ -144,4 +144,4 @@ No keys, no network beyond localhost. It serves two fixture sites that have plan
 
 ## Help and custom work
 
-Built by JHAI. Custom work and installs: [justinharris.ai](https://justinharris.ai)
+Built by JHAI, custom work and installs: [justinharris.ai](https://justinharris.ai)
