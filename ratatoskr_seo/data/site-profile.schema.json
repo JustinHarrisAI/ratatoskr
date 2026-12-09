@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JustinHarrisAI/ratatoskr/site-profile.schema.json",
+  "title": "Ratatoskr site profile",
+  "description": "Everything Ratatoskr needs to know about one business. One profile per site.",
+  "type": "object",
+  "required": ["domain", "name", "services", "locations", "money_terms"],
+  "additionalProperties": false,
+  "properties": {
+    "domain": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\\.[a-z]{2,}$",
+      "description": "Bare host name, lowercase, no scheme and no path."
+    },
+    "name": {"type": "string", "minLength": 1, "description": "The business name exactly as it should appear on the site."},
+    "schema_type": {"type": "string", "minLength": 1, "description": "schema.org type for the JSON-LD block, for example Dentist or Plumber. Default LocalBusiness."},
+    "regulated": {"type": "boolean", "description": "True for health, legal, finance and other regulated fields. Blog gate writes then carry a compliance review flag."},
+    "services": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "locations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["city"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "street": {"type": "string"},
+          "city": {"type": "string", "minLength": 1},
+          "region": {"type": "string"},
+          "postal_code": {"type": "string"},
+          "phone": {"type": "string"}
+        }
+      }
+    },
+    "money_terms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["term", "owner_page"],
+        "additionalProperties": false,
+        "properties": {
+          "term": {"type": "string", "minLength": 2},
+          "owner_page": {"type": "string", "pattern": "^/", "description": "Path of the one page that owns this term, for example /services/dental-implants/."},
+          "primary": {"type": "boolean"}
+        }
+      }
+    },
+    "competitors": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {"type": "string", "minLength": 3},
+          {
+            "type": "object",
+            "required": ["host"],
+            "additionalProperties": false,
+            "properties": {"name": {"type": "string"}, "host": {"type": "string", "minLength": 3}}
+          }
+        ]
+      }
+    },
+    "voice": {"type": "string", "description": "One or two sentences on how the business sounds. Used to brief writers, never to rewrite live copy."},
+    "claim_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "banned_claims": {"type": "array", "items": {"type": "string", "minLength": 2}},
+        "required_disclaimers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text"],
+            "additionalProperties": false,
+            "properties": {
+              "text": {"type": "string", "minLength": 3},
+              "applies_to": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "Path prefixes, or the word money for every owner page. Default money."}
+            }
+          }
+        }
+      }
+    },
+    "autofix": {
+      "type": "array",
+      "items": {"type": "string", "enum": ["title", "meta-description", "h1", "alt-text", "canonical", "jsonld", "robots-ai-allow", "viewport"]},
+      "description": "Fix kinds that may merge without a human review. Default none: every fix PR waits for a person."
+    },
+    "robots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"keep_blocked": {"type": "array", "items": {"type": "string", "minLength": 2}, "description": "AI crawler names you block on purpose. Ratatoskr will not flag or fix them."}}
+    },
+    "site_repo": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", "description": "owner/name of the GitHub repository that holds the site. Needed only for --open-pr."},
+    "base_url": {"type": "string", "pattern": "^https?://", "description": "Crawl this origin instead of https://<domain>. Useful for staging."},
+    "gsc_property": {"type": "string", "description": "Search Console property, for example sc-domain:example.com. Optional, used by paid citation work."}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "ratatoskr",
+  "version": "0.1.0",
+  "description": "An SEO and AI-search agent. Audits a site, proposes safe fixes as pull requests, gates blog posts and reports AI answer visibility. Free checks first; paid engines only with keys.",
+  "author": {"name": "Justin Harris AI Consulting", "url": "https://justinharris.ai"},
+  "homepage": "https://github.com/JustinHarrisAI/ratatoskr",
+  "repository": "https://github.com/JustinHarrisAI/ratatoskr",
+  "license": "MIT",
+  "keywords": ["seo", "ai-search", "aeo", "audit", "mcp"]
+}

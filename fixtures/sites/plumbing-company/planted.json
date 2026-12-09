@@ -1,0 +1,157 @@
+[
+  {
+    "check": "answer-first-missing",
+    "url": "/services/sewer-line-repair/",
+    "detail": "opens with 'Are you looking for'"
+  },
+  {
+    "check": "broken-internal-link",
+    "url": "/service-areas/",
+    "detail": "links to /areas/east-side/ which returns 404"
+  },
+  {
+    "check": "cannibalization",
+    "url": "/blog/drain-cleaning-in-riverton/",
+    "detail": "title and H1 are the money term, competing with the owner page"
+  },
+  {
+    "check": "canonical-mismatch",
+    "url": "/contact/",
+    "detail": "canonical points at /about/"
+  },
+  {
+    "check": "canonical-missing",
+    "url": "/blog/slow-drain-causes/",
+    "detail": "no canonical link"
+  },
+  {
+    "check": "claim-banned-phrase",
+    "url": "/services/water-heater-repair/",
+    "detail": "uses 'cheapest'"
+  },
+  {
+    "check": "disclaimer-missing",
+    "url": "/services/sewer-line-repair/",
+    "detail": "required disclaimer not on the page"
+  },
+  {
+    "check": "h1-missing",
+    "url": "/about/",
+    "detail": "no H1"
+  },
+  {
+    "check": "h1-multiple",
+    "url": "/services/water-heater-repair/",
+    "detail": "two H1 tags"
+  },
+  {
+    "check": "http-status",
+    "url": "/areas/east-side/",
+    "detail": "returns 404"
+  },
+  {
+    "check": "http-status",
+    "url": "/old-coupon/",
+    "detail": "returns 404"
+  },
+  {
+    "check": "image-alt-missing",
+    "url": "/services/sewer-line-repair/",
+    "detail": "image has no alt attribute"
+  },
+  {
+    "check": "jsonld-invalid",
+    "url": "/services/water-heater-repair/",
+    "detail": "JSON-LD has a trailing comma"
+  },
+  {
+    "check": "jsonld-missing-business",
+    "url": "/",
+    "detail": "home page JSON-LD is a WebSite block only"
+  },
+  {
+    "check": "meta-description-duplicate",
+    "url": "/about/",
+    "detail": "same description as /contact/"
+  },
+  {
+    "check": "meta-description-duplicate",
+    "url": "/contact/",
+    "detail": "same description as /about/"
+  },
+  {
+    "check": "meta-description-missing",
+    "url": "/services/drain-cleaning/",
+    "detail": "no meta description"
+  },
+  {
+    "check": "mixed-content",
+    "url": "/about/",
+    "detail": "image loads over http on an https page"
+  },
+  {
+    "check": "money-term-missing",
+    "url": "/services/drain-cleaning/",
+    "detail": "title does not contain 'drain cleaning'"
+  },
+  {
+    "check": "nap-mismatch",
+    "url": "/about/",
+    "detail": "tel link is 555-010-0188, profile phone is 555-010-0177"
+  },
+  {
+    "check": "noindex-money-page",
+    "url": "/emergency-plumber/",
+    "detail": "owner page set to noindex"
+  },
+  {
+    "check": "orphan-page",
+    "url": "/blog/old-news/",
+    "detail": "in sitemap, no internal links"
+  },
+  {
+    "check": "redirect-chain",
+    "url": "/old-drains/",
+    "detail": "two redirects before the final page"
+  },
+  {
+    "check": "robots-ai-crawlers-blocked",
+    "url": "/robots.txt",
+    "detail": "PerplexityBot, OAI-SearchBot, Claude-SearchBot and GoogleOther blocked"
+  },
+  {
+    "check": "sitemap-url-not-200",
+    "url": "/old-coupon/",
+    "detail": "sitemap URL returns 404"
+  },
+  {
+    "check": "thin-content",
+    "url": "/blog/old-news/",
+    "detail": "under 50 words"
+  },
+  {
+    "check": "title-duplicate",
+    "url": "/blog/old-news/",
+    "detail": "same title as /blog/slow-drain-causes/"
+  },
+  {
+    "check": "title-duplicate",
+    "url": "/blog/slow-drain-causes/",
+    "detail": "same title as /blog/old-news/"
+  },
+  {
+    "check": "title-missing",
+    "url": "/service-areas/",
+    "detail": "no title tag"
+  },
+  {
+    "check": "title-too-long",
+    "url": "/services/sewer-line-repair/",
+    "detail": "title longer than 60 characters"
+  },
+  {
+    "check": "viewport-missing",
+    "url": "/blog/slow-drain-causes/",
+    "detail": "no viewport meta tag"
+  }
+]

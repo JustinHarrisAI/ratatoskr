@@ -1,0 +1,14 @@
+{
+  "name": "ratatoskr",
+  "owner": {"name": "Justin Harris AI Consulting", "url": "https://justinharris.ai"},
+  "plugins": [
+    {
+      "name": "ratatoskr",
+      "source": "./",
+      "description": "SEO and AI-search agent: audit, safe fix pull requests, blog gate and AI visibility reports.",
+      "version": "0.1.0",
+      "category": "seo",
+      "license": "MIT"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "post": "write-whitening-comparison.md",
+    "profile": "examples/profiles/dental-clinic.yaml",
+    "existing": null,
+    "expected_verdict": "write",
+    "expected_code": "write",
+    "expected_parent": "/services/teeth-whitening/",
+    "expected_review": [
+      "regulated"
+    ]
+  },
+  {
+    "post": "write-water-heater-leak.md",
+    "profile": "examples/profiles/plumbing-company.yaml",
+    "existing": null,
+    "expected_verdict": "write",
+    "expected_code": "write",
+    "expected_parent": "/services/water-heater-repair/",
+    "expected_review": []
+  },
+  {
+    "post": "skip-low-volume.md",
+    "profile": "examples/profiles/dental-clinic.yaml",
+    "existing": null,
+    "expected_verdict": "skip",
+    "expected_code": "skip-1 reason=volume",
+    "expected_parent": null,
+    "expected_review": []
+  },
+  {
+    "post": "skip-money-term-collision.md",
+    "profile": "examples/profiles/plumbing-company.yaml",
+    "existing": null,
+    "expected_verdict": "skip",
+    "expected_code": "skip-2",
+    "expected_parent": null,
+    "expected_review": []
+  },
+  {
+    "post": "skip-location-query.md",
+    "profile": "examples/profiles/dental-clinic.yaml",
+    "existing": null,
+    "expected_verdict": "skip",
+    "expected_code": "skip-5",
+    "expected_parent": null,
+    "expected_review": []
+  },
+  {
+    "post": "skip-no-research-intent.md",
+    "profile": "examples/profiles/dental-clinic.yaml",
+    "existing": null,
+    "expected_verdict": "skip",
+    "expected_code": "skip-5 reason=no-research-intent",
+    "expected_parent": null,
+    "expected_review": []
+  },
+  {
+    "post": "skip-job-seeker.md",
+    "profile": "examples/profiles/dental-clinic.yaml",
+    "existing": null,
+    "expected_verdict": "skip",
+    "expected_code": "skip-5 reason=job-seeker",
+    "expected_parent": null,
+    "expected_review": []
+  },
+  {
+    "post": "skip-competitor-brand.md",
+    "profile": "examples/profiles/dental-clinic.yaml",
+    "existing": null,
+    "expected_verdict": "skip",
+    "expected_code": "skip-6 reason=brand",
+    "expected_parent": null,
+    "expected_review": []
+  },
+  {
+    "post": "skip-named-person.md",
+    "profile": "examples/profiles/dental-clinic.yaml",
+    "existing": null,
+    "expected_verdict": "skip",
+    "expected_code": "skip-6 reason=person",
+    "expected_parent": null,
+    "expected_review": []
+  },
+  {
+    "post": "skip-search-console-only.md",
+    "profile": "examples/profiles/plumbing-company.yaml",
+    "existing": null,
+    "expected_verdict": "skip",
+    "expected_code": "skip-1 reason=gsc-not-a-source",
+    "expected_parent": null,
+    "expected_review": []
+  },
+  {
+    "post": "skip-page-exists.md",
+    "profile": "examples/profiles/dental-clinic.yaml",
+    "existing": "existing",
+    "expected_verdict": "skip",
+    "expected_code": "skip-3 reason=page-exists",
+    "expected_parent": null,
+    "expected_review": []
+  },
+  {
+    "post": "unverified-volume-missing.md",
+    "profile": "examples/profiles/plumbing-company.yaml",
+    "existing": null,
+    "expected_verdict": "unverified",
+    "expected_code": "unverified",
+    "expected_parent": null,
+    "expected_review": []
+  }
+]

@@ -1,0 +1,152 @@
+[
+  {
+    "check": "answer-first-missing",
+    "url": "/services/teeth-whitening/",
+    "detail": "first paragraph opens with 'Welcome to'"
+  },
+  {
+    "check": "broken-internal-link",
+    "url": "/about/",
+    "detail": "links to /our-team/ which returns 404"
+  },
+  {
+    "check": "cannibalization",
+    "url": "/blog/dental-implants-guide/",
+    "detail": "title and H1 are the money term, competing with the owner page"
+  },
+  {
+    "check": "canonical-mismatch",
+    "url": "/services/teeth-whitening/",
+    "detail": "canonical points at the implants page"
+  },
+  {
+    "check": "canonical-missing",
+    "url": "/emergency-dentist/",
+    "detail": "no canonical link"
+  },
+  {
+    "check": "claim-banned-phrase",
+    "url": "/blog/dental-implants-guide/",
+    "detail": "uses 'painless'"
+  },
+  {
+    "check": "claim-banned-phrase",
+    "url": "/services/teeth-whitening/",
+    "detail": "uses 'best' and 'guaranteed'"
+  },
+  {
+    "check": "disclaimer-missing",
+    "url": "/services/clear-aligners/",
+    "detail": "required disclaimer not on the page"
+  },
+  {
+    "check": "h1-missing",
+    "url": "/contact/",
+    "detail": "no H1"
+  },
+  {
+    "check": "h1-multiple",
+    "url": "/blog/teeth-whitening-at-home/",
+    "detail": "two H1 tags"
+  },
+  {
+    "check": "http-status",
+    "url": "/our-team/",
+    "detail": "returns 404"
+  },
+  {
+    "check": "http-status",
+    "url": "/promo-2022/",
+    "detail": "returns 404"
+  },
+  {
+    "check": "image-alt-missing",
+    "url": "/services/teeth-whitening/",
+    "detail": "image has no alt attribute"
+  },
+  {
+    "check": "jsonld-invalid",
+    "url": "/about/",
+    "detail": "JSON-LD has a trailing comma"
+  },
+  {
+    "check": "meta-description-duplicate",
+    "url": "/blog/flossing-basics/",
+    "detail": "same description as /blog/teeth-whitening-at-home/"
+  },
+  {
+    "check": "meta-description-duplicate",
+    "url": "/blog/teeth-whitening-at-home/",
+    "detail": "same description as /blog/flossing-basics/"
+  },
+  {
+    "check": "meta-description-missing",
+    "url": "/about/",
+    "detail": "no meta description"
+  },
+  {
+    "check": "mixed-content",
+    "url": "/services/dental-implants/",
+    "detail": "image loads over http on an https page"
+  },
+  {
+    "check": "money-term-missing",
+    "url": "/services/dental-implants/",
+    "detail": "H1 does not contain the term 'dental implants'"
+  },
+  {
+    "check": "nap-mismatch",
+    "url": "/contact/",
+    "detail": "body shows (555) 010-0199, profile phone is (555) 010-0142"
+  },
+  {
+    "check": "noindex-money-page",
+    "url": "/services/clear-aligners/",
+    "detail": "owner page set to noindex"
+  },
+  {
+    "check": "orphan-page",
+    "url": "/blog/orphaned-post/",
+    "detail": "in sitemap, no internal links"
+  },
+  {
+    "check": "redirect-chain",
+    "url": "/old-emergency/",
+    "detail": "two redirects before the final page"
+  },
+  {
+    "check": "robots-ai-crawlers-blocked",
+    "url": "/robots.txt",
+    "detail": "GPTBot, ClaudeBot and Google-Extended blocked"
+  },
+  {
+    "check": "sitemap-url-not-200",
+    "url": "/promo-2022/",
+    "detail": "sitemap URL returns 404"
+  },
+  {
+    "check": "thin-content",
+    "url": "/blog/orphaned-post/",
+    "detail": "under 50 words"
+  },
+  {
+    "check": "title-duplicate",
+    "url": "/blog/flossing-basics/",
+    "detail": "same title as /blog/teeth-whitening-at-home/"
+  },
+  {
+    "check": "title-duplicate",
+    "url": "/blog/teeth-whitening-at-home/",
+    "detail": "same title as /blog/flossing-basics/"
+  },
+  {
+    "check": "title-too-long",
+    "url": "/services/clear-aligners/",
+    "detail": "title is longer than 60 characters"
+  },
+  {
+    "check": "viewport-missing",
+    "url": "/contact/",
+    "detail": "no viewport meta tag"
+  }
+]

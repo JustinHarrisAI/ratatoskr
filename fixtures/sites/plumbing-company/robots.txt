@@ -1,0 +1,14 @@
+User-agent: *
+Disallow: /admin/
+
+User-agent: PerplexityBot
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: GoogleOther
+Disallow: /
+
+Sitemap: https://rapidflow-plumbing.example/sitemap.xml
