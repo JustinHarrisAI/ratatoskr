@@ -12,7 +12,7 @@ python3 -m venv .venv && . .venv/bin/activate && pip install -e .
 ratatoskr demo                                          # audits a bundled sample site with planted problems, no keys
 ```
 
-Needs Python 3.10 or newer. The only required dependency is PyYAML. `ratatoskr demo` prints the top findings and writes `ratatoskr-out/demo/report.md`.
+Needs Python 3.10 or newer. The only required dependency is PyYAML. `ratatoskr demo` prints the top findings and writes `ratatoskr-out/demo/plumbing-company/report.md` (each sample site gets its own folder).
 
 Then run it on your own site:
 
@@ -28,11 +28,11 @@ The two profiles in `examples/profiles/` describe made-up businesses on `.exampl
 Safe fixes become a pull request, never a push to your live site. `--repo` is your local git checkout of the files that build the site (for a static site, the folder whose pages match your URLs). Try it on the bundled sample first:
 
 ```
-ratatoskr fix --profile ratatoskr-out/demo/site-profile.yaml --report ratatoskr-out/demo/report.json \
+ratatoskr fix --profile ratatoskr-out/demo/plumbing-company/site-profile.yaml --report ratatoskr-out/demo/plumbing-company/report.json \
   --repo fixtures/sites/plumbing-company --open-pr --dry-run       # after `ratatoskr demo`: the sample's fixes and PR preview
 ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout                       # preview diffs, change nothing
 ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout --open-pr --dry-run   # show the pull request it would open
-ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout --open-pr             # needs GITHUB_TOKEN and site_repo in the profile
+ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout --open-pr             # needs GITHUB_TOKEN and site_repo in the profile; without them it changes nothing
 ```
 
 ## Four ways to use it
@@ -41,6 +41,7 @@ ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout --open-pr
 
 ```
 pipx install git+https://github.com/JustinHarrisAI/ratatoskr
+# or pin a release: pipx install git+https://github.com/JustinHarrisAI/ratatoskr@v0.1.4 (see Releases and CHANGELOG.md)
 ratatoskr audit --profile site-profile.yaml
 ratatoskr --help
 ```
@@ -82,8 +83,8 @@ Tools: `ratatoskr_audit`, `ratatoskr_visibility`, `ratatoskr_gate`, `ratatoskr_f
 | `ratatoskr onboard` | Asks about your business and writes `site-profile.yaml`. Non-interactive: `--answers file.yaml` or `--from examples/profiles/x.yaml`. |
 | `ratatoskr audit` | Crawls the site (sitemap and internal links, robots.txt respected, 0.2 seconds between requests) and runs the checks below. Writes `report.md` and `report.json`. |
 | `ratatoskr fix` | Turns findings into small diffs against a local checkout. Writes one `.diff` per fix and `fixes.json`. `--apply` writes them into the checkout. `--open-pr` opens a pull request. |
-| `ratatoskr gate` | Decides whether a candidate blog post should be written, with the reason. Needs `--profile` and `--post` (a markdown file, HTML file or URL), for example `ratatoskr gate --profile site-profile.yaml --post drafts/new-post.md --query "drain cleaning cost"`. |
-| `ratatoskr visibility` | Can AI answer engines read you, and how ready is each money term? Paid sections add who the engines actually cite. |
+| `ratatoskr gate` | Decides whether a candidate blog post should be written, with the reason. Needs `--profile` and `--post` (a markdown file, HTML file or URL), for example `ratatoskr gate --profile site-profile.yaml --post drafts/new-post.md --query "drain cleaning cost" --source suggestion --volume 90`. Without `--source` (where the query came from) and `--volume` (monthly searches) it answers SKIP and says which evidence is missing. |
+| `ratatoskr visibility` | Can AI answer engines read you, and how ready is each money term? Run it against your live site (or a running copy): if robots.txt cannot be reached, crawler access shows as unknown. Paid sections add who the engines actually cite. |
 | `ratatoskr xray` | Does AI name this business? Paid. Without keys it lists the terms it found and what the run would cost. |
 | `ratatoskr mcp` | The MCP server over stdio. |
 | `ratatoskr evals` | Runs the evals from a repository clone. |

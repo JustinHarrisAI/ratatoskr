@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-08
+
+- Every version on main is tagged `vX.Y.Z` and released with its changelog section as the notes, so you can pin one: `pipx install git+https://github.com/JustinHarrisAI/ratatoskr@v0.1.4`.
+- `CITATION.cff` for anyone who builds on it.
+- A test keeps the package version, the changelog and the release notes in step.
+- `ratatoskr demo` writes each sample site to its own folder (`ratatoskr-out/demo/<site>/`), so the README fix walkthrough always reads the matching report.
+- `visibility` shows crawler access as unknown when robots.txt cannot be reached, instead of reporting every crawler as allowed.
+- `fix --open-pr` checks for `site_repo` and `GITHUB_TOKEN` before it touches the checkout; if either is missing it changes nothing and says so.
+- README: the `gate` example carries `--source` and `--volume`, and says what SKIP means.
+
 ## [0.1.3] - 2026-12-08
 
 - Audit: robots.txt that keeps Googlebot or Bingbot off a money page (search and AI answers both lose it; Google-Extended alone does not count).

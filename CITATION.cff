@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use Ratatoskr in research or a product, please cite it."
+title: "Ratatoskr: an SEO and AI-search agent"
+type: software
+authors:
+  - name: "Justin Harris AI Consulting"
+license: MIT
+repository-code: "https://github.com/JustinHarrisAI/ratatoskr"
+url: "https://justinharris.ai"

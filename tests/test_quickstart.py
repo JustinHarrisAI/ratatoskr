@@ -31,6 +31,39 @@ class QuickStartTest(unittest.TestCase):
             self.assertGreater(report.read_text().count("\n- ["), 10)
             self.assertIn("findings", out)
 
+    def test_open_pr_without_repo_or_token_changes_nothing(self):
+        import os
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            rc, _o, err = run("demo", "--out", str(Path(d) / "demo"))
+            self.assertEqual(rc, 0, err)
+            site = Path(d) / "site"
+            shutil.copytree(ROOT / "fixtures" / "sites" / "plumbing-company", site)
+            before = {p: p.read_bytes() for p in site.rglob("*") if p.is_file()}
+            env_token = os.environ.pop("GITHUB_TOKEN", None)
+            try:
+                rc, out, err = run("fix", "--profile", str(Path(d) / "demo" / "site-profile.yaml"), "--report",
+                                   str(Path(d) / "demo" / "report.json"), "--repo", str(site), "--open-pr")
+            finally:
+                if env_token is not None:
+                    os.environ["GITHUB_TOKEN"] = env_token
+            self.assertNotEqual(rc, 0)
+            self.assertIn("nothing was changed", out + err)
+            self.assertEqual(before, {p: p.read_bytes() for p in site.rglob("*") if p.is_file()})
+
+    def test_demo_default_folder_is_per_site(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                rc, _out, err = run("demo", "--site", "dental-clinic")
+            finally:
+                os.chdir(cwd)
+            self.assertEqual(rc, 0, err)
+            self.assertTrue((Path(d) / "ratatoskr-out" / "demo" / "dental-clinic" / "report.json").is_file())
+            self.assertFalse((Path(d) / "ratatoskr-out" / "demo" / "report.json").exists())
+
     def test_onboard_url_drafts_a_valid_profile_from_the_menu(self):
         srv, base = serve_in_thread(ROOT / "fixtures" / "sites" / "plumbing-company")
         try:

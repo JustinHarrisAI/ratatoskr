@@ -441,10 +441,17 @@ def open_pr(profile: Profile, repo: Path, result: dict, dry_run: bool = False, e
                 "files": files, "body": pr_body(profile, result), "commands": [" ".join(c[:6]) for c in cmds]}
     run_env = dict(env)
     run_env["GH_TOKEN"] = env["GITHUB_TOKEN"]
+    start = subprocess.run(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
     url = ""
-    for c in cmds:
+    for i, c in enumerate(cmds):
         r = subprocess.run(c, capture_output=True, text=True, env=run_env)
         if r.returncode:
-            return {"ok": False, "reason": f"{' '.join(c[:5])} failed: {r.stderr.strip()[:200]}", "branch": branch}
+            # Leave the checkout as it was: before the commit, drop the edits; after it, they stay on the branch only.
+            if i < 3:
+                subprocess.run(["git", "-C", str(repo), "checkout", "--", *files], capture_output=True)
+            if start and start != "HEAD":
+                subprocess.run(["git", "-C", str(repo), "checkout", start], capture_output=True)
+            kept = f"; the fixes are kept on local branch {branch}" if i >= 3 else "; the checkout was restored"
+            return {"ok": False, "reason": f"{' '.join(c[:5])} failed: {r.stderr.strip()[:200]}{kept}", "branch": branch}
         url = r.stdout.strip() or url
     return {"ok": True, "branch": branch, "pr": url}

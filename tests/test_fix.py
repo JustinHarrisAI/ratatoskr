@@ -123,6 +123,22 @@ class FixTests(unittest.TestCase):
         self.assertTrue(r["branch"].startswith("ratatoskr/"))
         self.assertFalse(any(" main" in c.split("push")[-1] for c in r["commands"] if "push" in c))
 
+    def test_open_pr_failure_restores_checkout(self):
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            g = lambda *a: subprocess.run(["git", "-C", d, *a], capture_output=True, text=True)  # noqa: E731
+            g("init", "-q", "-b", "main"); g("config", "user.email", "t@example.test"); g("config", "user.name", "t")
+            (Path(d) / "a.html").write_text("old"); g("add", "a.html"); g("commit", "-qm", "init")
+            (Path(d) / "a.html").write_text("new")  # the applied fix
+            res = {"fixes": [], "stats": {"files_changed": ["a.html"]}}
+            r = fx.open_pr(profile(site_repo="acme/site"), Path(d), res, dry_run=False, env={"GITHUB_TOKEN": "t", "PATH": __import__("os").environ["PATH"]})
+            self.assertFalse(r["ok"])  # no remote: the push fails
+            self.assertIn("kept on local branch", r["reason"])
+            self.assertEqual(g("rev-parse", "--abbrev-ref", "HEAD").stdout.strip(), "main")
+            self.assertEqual((Path(d) / "a.html").read_text(), "old")
+            self.assertEqual(g("show", f"{r['branch']}:a.html").stdout, "new")
+
     def test_htmledit_basics(self):
         self.assertIn("<title>A &amp; B</title>", he.set_title("<head></head>", "A & B"))
         with self.assertRaises(he.EditError):

@@ -27,10 +27,13 @@ def free_sections(profile: Profile, site: Site) -> tuple[list[dict], list[dict]]
     blocked = blocked_ai_agents(profile, site.robots_text, site.robots_status)
     keep = set(profile.keep_blocked)
     rows = []
+    # an unreachable robots.txt proves nothing either way; never report crawlers as allowed on no evidence
+    unknown = not site.robots_status or site.robots_status == 429 or site.robots_status >= 500  # status decides, not the body
     for a in AI_CRAWLERS:
-        state = "blocked on purpose (profile)" if a.lower() in keep else ("BLOCKED" if a in blocked else "allowed")
+        state = "blocked on purpose (profile)" if a.lower() in keep else (
+            "unknown (robots.txt not reached)" if unknown else ("BLOCKED" if a in blocked else "allowed"))
         rows.append(f"{a}: {state}")
-    out.append(_section("AI crawler access", "ok" if not blocked else "attention",
+    out.append(_section("AI crawler access", "unknown" if unknown else ("ok" if not blocked else "attention"),
                         [f"robots.txt status {site.robots_status or 'unreachable'}."] + rows +
                         (["Run `ratatoskr fix` to propose the robots.txt allow lines as a pull request."] if blocked else []),
                         {"blocked": blocked}))

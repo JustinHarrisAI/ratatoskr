@@ -38,6 +38,7 @@ def cmd_demo(a) -> int:
     """Audit a bundled sample site with planted problems: one command, no keys, no second terminal."""
     from .devserver import serve_in_thread
     demo = Path(__file__).resolve().parent / "data" / "demo"
+    a.out = a.out or str(Path("ratatoskr-out") / "demo" / a.site)
     srv, base = serve_in_thread(demo / a.site)
     try:
         prof = Path(a.out) / "site-profile.yaml"
@@ -157,7 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("demo", help="audit a bundled sample site, no keys, one command")
     s.add_argument("--site", default="plumbing-company", choices=["plumbing-company", "dental-clinic"])
-    s.add_argument("--out", default="ratatoskr-out/demo")
+    s.add_argument("--out", help="output folder (default ./ratatoskr-out/demo/<site>/, one folder per sample site)")
     s.set_defaults(fn=cmd_demo)
 
     s = sub.add_parser("audit", help="crawl the site and write report.md and report.json")

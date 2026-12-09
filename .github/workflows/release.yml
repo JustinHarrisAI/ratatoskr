@@ -1,0 +1,30 @@
+name: release
+
+# Tag and release every version that lands on main, with its CHANGELOG section as the notes.
+# Prevents: a version bump that ships with no tag, so nobody can pin or diff a release.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tag and release the version in pyproject.toml if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(python scripts/release_notes.py --version)
+          if git rev-parse -q --verify "refs/tags/v$v" >/dev/null; then echo "v$v already released"; exit 0; fi
+          python scripts/release_notes.py --notes > "$RUNNER_TEMP/notes.md"
+          gh release create "v$v" --target "$GITHUB_SHA" --title "v$v" --notes-file "$RUNNER_TEMP/notes.md"

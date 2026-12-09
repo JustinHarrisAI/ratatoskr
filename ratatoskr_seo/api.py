@@ -41,6 +41,11 @@ def run_fix_job(profile: Profile, repo: Path, report: Path | None = None, out: P
         raise ValueError("no audit report found. Run `ratatoskr audit` first or pass --report path/to/report.json")
     rep = json.loads(Path(report).read_text(encoding="utf-8"))
     out = Path(out) if out else Path(report).parent
+    if open_pr and not dry_run:  # check before writing; open_pr also restores the checkout if a later step fails
+        import os
+        missing = [n for n, ok in (("site_repo in the profile", profile.site_repo), ("GITHUB_TOKEN", os.environ.get("GITHUB_TOKEN"))) if not ok]
+        if missing:
+            raise ValueError(f"--open-pr needs {' and '.join(missing)}; nothing was changed. Use --open-pr --dry-run to preview.")
     result = fixmod.run_fixes(profile, rep, Path(repo), out, apply=apply or (open_pr and not dry_run))
     pr = None
     if open_pr:

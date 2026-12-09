@@ -31,7 +31,7 @@ ENGINES = {
 }
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\((https?://[^)\s]+)\)")  # markdown links, not images
 EST = 0.01  # reserved per call before the real cost is known; observed 2026-11-30: 0.004 to 0.006
-# Per-endpoint reserves, a little above the observed price (2026-11-30 ledger), so a run can launch every call at
+# Per-endpoint reserves, a little above the observed price (2026-11-30 run), so a run can launch every call at
 # once without the cap refusing calls it could afford. Unknown endpoints keep the safe EST.
 EST_BY_PATH = {"/v3/serp/google/organic/live/advanced": 0.003, "/v3/serp/google/ai_mode/live/advanced": 0.005,
                "/v3/ai_optimization/perplexity/llm_responses/live": 0.008,
