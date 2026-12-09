@@ -17,7 +17,8 @@ from bs4 import BeautifulSoup
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ai_rival_map import Wallet, host, money_terms, now  # noqa: E402
 
-FEATS = ["bm25", "dense", "claim_cover", "claim_mean", "answer_first", "headings", "lists", "title_hit"]
+FEATS = ["bm25", "dense", "claim_cover", "claim_mean", "answer_first", "headings", "lists", "title_hit", "ret_rank", "host_prior"]
+PAGE_FEATS = 8  # the first eight come from the page; ret_rank from the engine's retrieval order; host_prior from other terms
 SERP, TOK, _EMB = "/v3/serp/google/organic/live/advanced", re.compile(r"[a-z0-9]+"), {}
 
 def embed(texts):
@@ -129,7 +130,11 @@ def score_pool(p, cache, owner_page=None):
     own_in = p["owner"] in urls and owner_page is None
     X, sup, cl = featurize(p["term"], p["answer"], [cache[u] for u in urls] + ([] if own_in else [owner_page or cache[p["owner"]]]))
     mu, sd = X[:len(urls)].mean(0), X[:len(urls)].std(0)
-    return (X - mu) / np.where(sd > 1e-9, sd, 1), y, sup, cl, (urls.index(p["owner"]) if own_in else len(urls)), urls
+    # Retrieval order: Perplexity returns its search results in rank order before it writes the answer, so the
+    # position is known up front (a page it did not retrieve sits below all of them). Google pools carry no order.
+    r = np.array([1 / (1 + i) for i in range(len(urls))] + [0.0] * (len(X) - len(urls)))
+    r = (r - r[:len(urls)].mean()) / (r[:len(urls)].std() or 1) if p["engine"] == "perplexity-sonar" else np.zeros(len(X))
+    return np.hstack([(X - mu) / np.where(sd > 1e-9, sd, 1), r[:, None]]), y, sup, cl, (urls.index(p["owner"]) if own_in else len(urls)), urls
 def gaps(sup, cl, y, oi, urls, n=3):
     """Answer claims the cited rivals support best and the owner page supports least."""
     cited = np.where(y == 1)[0]
@@ -138,16 +143,40 @@ def gaps(sup, cl, y, oi, urls, n=3):
     return [{"claim": cl[i], "owner_support": round(float(sup[i, oi]), 3), "best_rival_support": round(float(best[i]), 3),
              "best_rival": urls[cited[sup[i, cited].argmax()]]} for i in np.argsort(-(best - sup[:, oi]))[:n]]
 
+def host_rates(pools):
+    """Cited share per host across the given pools, smoothed toward the overall rate. Returns (rates, base)."""
+    cnt, tot = {}, {}
+    for s in pools:
+        for h, yy in zip(s["hosts"], s["y"]):
+            tot[h], cnt[h] = tot.get(h, 0) + 1, cnt.get(h, 0) + yy
+    base = sum(cnt.values()) / max(1, sum(tot.values()))
+    return {h: (cnt[h] + 2 * base) / (tot[h] + 2) for h in tot}, base
+
+def prior_col(s, rates, base):
+    """host_prior for a pool, z-scored over its candidates. Rates come only from OTHER terms (no label leak)."""
+    v = np.array([rates.get(h, base) for h in s["hosts"]])
+    n = len(s["y"])
+    return ((v - v[:n].mean()) / (v[:n].std() or 1))[:, None]
+
+def design(s, train, idx):
+    """Feature matrix for pool s: page and retrieval columns idx, plus host_prior from train pools of other terms."""
+    cols = [s["X"][:, [i for i in idx if i < len(FEATS) - 1]]]
+    if len(FEATS) - 1 in idx:
+        cols.append(prior_col(s, *host_rates([x for x in train if x["term"] != s["term"]])))
+    return np.hstack(cols)
+
 def evaluate(S, idx, key):
     """Leave-one-term-out: each term's pools (owner row included) are scored by a model fit on the other terms."""
     for t in sorted({s["term"] for s in S}):
         tr = [s for s in S if s["term"] != t]
-        w, b = fit_lr(np.vstack([s["X"][:len(s["y"])][:, idx] for s in tr]), np.concatenate([s["y"] for s in tr]))
-        [s.__setitem__(key, 1 / (1 + np.exp(-(s["X"][:, idx] @ w + b)))) for s in S if s["term"] == t]
+        w, b = fit_lr(np.vstack([design(s, tr, idx)[:len(s["y"])] for s in tr]), np.concatenate([s["y"] for s in tr]))
+        [s.__setitem__(key, 1 / (1 + np.exp(-(design(s, tr, idx) @ w + b)))) for s in S if s["term"] == t]
     ys, ps = np.concatenate([s["y"] for s in S]), np.concatenate([s[key][:len(s["y"])] for s in S])
     per = [a for a in (auc(s["y"], s[key][:len(s["y"])]) for s in S) if a is not None]
     pk = [float(s["y"][np.argsort(-s[key][:len(s["y"])])[:int(s["y"].sum())]].mean()) for s in S if s["y"].sum()]
-    return {"auc_pooled": round(auc(ys, ps), 3), "auc_mean_per_pool": round(float(np.mean(per)), 3),
+    px = [s for s in S if s["engine"] == "perplexity-sonar"]
+    apx = auc(np.concatenate([s["y"] for s in px]), np.concatenate([s[key][:len(s["y"])] for s in px])) if px else None
+    return {"auc_pooled": round(auc(ys, ps), 3), "auc_perplexity_pools": round(apx, 3) if apx is not None else None, "auc_mean_per_pool": round(float(np.mean(per)), 3),
             "precision_at_k_mean": round(float(np.mean(pk)), 3), "base_rate": round(float(ys.mean()), 3), "n": int(len(ys))}
 
 def main():
@@ -162,6 +191,14 @@ def main():
         w, b, page, res = np.array(prev["model"]["w"]), prev["model"]["b"], load_page(a.candidate), []
         for p in [p for p in prev["pools"] if p["term"] == a.term]:
             X, y, sup, cl, oi, urls = score_pool(p, cache, owner_page=page)
+            saved = prev["model"]["features"]  # older models used fewer features: rebuild exactly the saved columns
+            if any(fe not in FEATS for fe in saved):
+                sys.exit(f"saved model features {saved} are not known to this version; refit with --refit")
+            X = X[:, [FEATS.index(fe) for fe in saved if fe != "host_prior"]]
+            if "host_prior" in saved:
+                cand_host = host(a.candidate) if re.match(r"https?://", a.candidate) else host(p["owner"])
+                s = {"hosts": [host(u) for u in urls] + [cand_host], "y": y}
+                X = np.hstack([X, prior_col(s, prev["model"].get("host_rates", {}), prev["model"].get("host_base", 0.5))])
             pr = 1 / (1 + np.exp(-(X @ w + b)))
             was = next((r["p_owner_fit"] for r in prev["table"] if r["term"] == a.term and r["engine"] == p["engine"]), None)
             res.append({"term": a.term, "engine": p["engine"], "candidate": a.candidate, "p_cite": round(float(pr[oi]), 3), "owner_page_now": was,
@@ -171,13 +208,18 @@ def main():
     ps = pools(a, [] if a.refit else money_terms(a.keywords, a.all), cache, wallet)
     cf_.write_text(json.dumps(cache))
     S = [dict(zip(("X", "y", "sup", "cl", "oi", "urls"), score_pool(p, cache)), term=p["term"], engine=p["engine"]) for p in ps]
+    for s, p in zip(S, ps):
+        s["hosts"] = [host(u) for u in s["urls"]] + ([host(p["owner"])] if len(s["X"]) > len(s["urls"]) else [])
     full, ret = evaluate(S, list(range(len(FEATS))), "p"), evaluate(S, [i for i, f in enumerate(FEATS) if not f.startswith("claim")], "pr")
+    page_only = evaluate(S, list(range(PAGE_FEATS)), "pp")
     px = [s for s in S if s["engine"] == "perplexity-sonar"]
     base = auc(np.concatenate([s["y"] for s in px]), np.concatenate([-np.arange(len(s["y"])) for s in px])) if px else None
-    w, b = fit_lr(np.vstack([s["X"][:len(s["y"])] for s in S]), np.concatenate([s["y"] for s in S]))
+    allf = list(range(len(FEATS)))
+    w, b = fit_lr(np.vstack([design(s, S, allf)[:len(s["y"])] for s in S]), np.concatenate([s["y"] for s in S]))
+    rates, hbase = host_rates(S)
     table = [{"term": s["term"], "engine": s["engine"], "owner": ps[i]["owner"], "owner_cited": bool(s["oi"] < len(s["y"]) and s["y"][s["oi"]]),
               "owner_fetched": cache[ps[i]["owner"]].get("fetched"), "p_owner": round(float(s["p"][s["oi"]]), 3),
-              "p_owner_retrieval_only": round(float(s["pr"][s["oi"]]), 3), "p_owner_fit": round(float(1 / (1 + np.exp(-(s["X"][s["oi"]] @ w + b)))), 3),
+              "p_owner_retrieval_only": round(float(s["pr"][s["oi"]]), 3), "p_owner_fit": round(float(1 / (1 + np.exp(-(design(s, S, allf)[s["oi"]] @ w + b)))), 3),
               "rank": int((s["p"] > s["p"][s["oi"]]).sum()) + 1, "of": len(s["p"]), "cited": int(s["y"].sum()),
               "fetched": sum(bool(cache[u].get("fetched")) for u in s["urls"]), "gaps": gaps(s["sup"], s["cl"], s["y"], s["oi"], s["urls"])} for i, s in enumerate(S)]
     cited, not_c = [r["p_owner"] for r in table if r["owner_cited"]], [r["p_owner"] for r in table if not r["owner_cited"]]
@@ -185,8 +227,9 @@ def main():
               "cited_pools_beat_every_uncited": bool(cited and not_c and min(cited) > max(not_c))}
     led = {"balance_start": wallet.start, "balance_end": wallet.balance(), "spend": wallet.total, "calls": wallet.calls,
            "blocked": wallet.blocked} if wallet else prev.get("ledger")
-    rep = {"run_utc": now(), "domain": a.domain, "metrics": {"full": full, "retrieval_only": ret, "perplexity_rank_baseline_auc": base},
-           "model": {"features": FEATS, "w": [round(float(x), 4) for x in w], "b": float(b)}, "sanity": sanity, "ledger": led, "table": table, "pools": ps}
+    rep = {"run_utc": now(), "domain": a.domain, "metrics": {"full": full, "retrieval_only": ret, "page_features_only": page_only, "perplexity_rank_baseline_auc": base},
+           "model": {"features": FEATS, "w": [round(float(x), 4) for x in w], "b": float(b),
+                     "host_rates": {h: round(v, 4) for h, v in rates.items()}, "host_base": round(hbase, 4)}, "sanity": sanity, "ledger": led, "table": table, "pools": ps}
     (out / "answer-sim.json").write_text(json.dumps(rep, indent=1))
     md = [f"# Answer engine simulator for {a.domain}, {rep['run_utc']}", "", f"Metrics (leave-one-term-out): {json.dumps(rep['metrics'])}", "",
           f"Weights: {dict(zip(FEATS, rep['model']['w']))}", "", f"Sanity: {json.dumps(sanity)}", "",
