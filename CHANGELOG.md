@@ -2,7 +2,13 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
-## [0.1.1] - 2026-12-09
+## [0.1.2] - 2026-12-08
+
+- README: the sample profiles are explained (made-up `.example` businesses, see them audited with `ratatoskr demo --site`), what `--repo` points at, a sample fix walkthrough on the bundled site, and `gate`'s required flags.
+- `fix --open-pr --dry-run` shows the pull request preview even before `site_repo` is set, and says what to add.
+- AI X-ray: every engine call launches at once with per-endpoint cost reserves, a per-call deadline (`--call-timeout`, default 45 s), `--engines`, and an optional answer cache (`--cache-dir`) so a repeat run inside 24 hours costs nothing.
+
+## [0.1.1] - 2026-12-08
 
 - `ratatoskr demo`: one command audits a bundled sample site, no keys and no second terminal.
 - `ratatoskr onboard --url`: drafts a profile from a live home page and its menu, no terminal needed.

@@ -23,9 +23,13 @@ ratatoskr audit --profile site-profile.yaml             # report.md and report.j
 
 Open `site-profile.yaml` after the draft and correct the money terms (the searches that bring paying customers, one page each) and the city. `ratatoskr onboard` with no flags asks the questions in a terminal instead.
 
-Safe fixes become a pull request, never a push to your live site:
+The two profiles in `examples/profiles/` describe made-up businesses on `.example` domains. They show what a finished profile looks like; auditing them directly fails on DNS. To see each one audited, run `ratatoskr demo --site plumbing-company` or `ratatoskr demo --site dental-clinic`, which serve the matching sample site locally.
+
+Safe fixes become a pull request, never a push to your live site. `--repo` is your local git checkout of the files that build the site (for a static site, the folder whose pages match your URLs). Try it on the bundled sample first:
 
 ```
+ratatoskr fix --profile ratatoskr-out/demo/site-profile.yaml --report ratatoskr-out/demo/report.json \
+  --repo fixtures/sites/plumbing-company --open-pr --dry-run       # after `ratatoskr demo`: the sample's fixes and PR preview
 ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout                       # preview diffs, change nothing
 ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout --open-pr --dry-run   # show the pull request it would open
 ratatoskr fix --profile site-profile.yaml --repo path/to/site-checkout --open-pr             # needs GITHUB_TOKEN and site_repo in the profile
@@ -78,7 +82,7 @@ Tools: `ratatoskr_audit`, `ratatoskr_visibility`, `ratatoskr_gate`, `ratatoskr_f
 | `ratatoskr onboard` | Asks about your business and writes `site-profile.yaml`. Non-interactive: `--answers file.yaml` or `--from examples/profiles/x.yaml`. |
 | `ratatoskr audit` | Crawls the site (sitemap and internal links, robots.txt respected, 0.2 seconds between requests) and runs the checks below. Writes `report.md` and `report.json`. |
 | `ratatoskr fix` | Turns findings into small diffs against a local checkout. Writes one `.diff` per fix and `fixes.json`. `--apply` writes them into the checkout. `--open-pr` opens a pull request. |
-| `ratatoskr gate` | Decides whether a candidate blog post should be written, with the reason. |
+| `ratatoskr gate` | Decides whether a candidate blog post should be written, with the reason. Needs `--profile` and `--post` (a markdown file, HTML file or URL), for example `ratatoskr gate --profile site-profile.yaml --post drafts/new-post.md --query "drain cleaning cost"`. |
 | `ratatoskr visibility` | Can AI answer engines read you, and how ready is each money term? Paid sections add who the engines actually cite. |
 | `ratatoskr xray` | Does AI name this business? Paid. Without keys it lists the terms it found and what the run would cost. |
 | `ratatoskr mcp` | The MCP server over stdio. |

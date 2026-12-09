@@ -417,8 +417,8 @@ def pr_body(profile: Profile, result: dict) -> str:
 
 def open_pr(profile: Profile, repo: Path, result: dict, dry_run: bool = False, env=None) -> dict:
     env = env if env is not None else os.environ
-    if not profile.site_repo:
-        return {"ok": False, "reason": "site_repo is not set in the profile"}
+    if not profile.site_repo and not dry_run:
+        return {"ok": False, "reason": "site_repo is not set in the profile (owner/name of the site's GitHub repo)"}
     if not env.get("GITHUB_TOKEN") and not dry_run:
         return {"ok": False, "reason": "GITHUB_TOKEN is not set"}
     files = result["stats"]["files_changed"]
@@ -433,10 +433,11 @@ def open_pr(profile: Profile, repo: Path, result: dict, dry_run: bool = False, e
             ["git", "-C", str(repo), "add", "--", *files],
             ["git", "-C", str(repo), "commit", "-m", "Ratatoskr: safe SEO fixes", "-m", pr_body(profile, result)],
             ["git", "-C", str(repo), "push", "-u", "origin", branch],
-            ["gh", "pr", "create", "--repo", profile.site_repo, "--head", branch, "--title", "Ratatoskr: safe SEO fixes",
+            ["gh", "pr", "create", "--repo", profile.site_repo or "<site_repo>", "--head", branch, "--title", "Ratatoskr: safe SEO fixes",
              "--body", pr_body(profile, result)]]
     if dry_run:
-        return {"ok": True, "dry_run": True, "branch": branch, "repo": profile.site_repo, "title": "Ratatoskr: safe SEO fixes",
+        return {"ok": True, "dry_run": True, "branch": branch,
+                "repo": profile.site_repo or "(not set: add site_repo: owner/name to site-profile.yaml before a real run)", "title": "Ratatoskr: safe SEO fixes",
                 "files": files, "body": pr_body(profile, result), "commands": [" ".join(c[:6]) for c in cmds]}
     run_env = dict(env)
     run_env["GH_TOKEN"] = env["GITHUB_TOKEN"]

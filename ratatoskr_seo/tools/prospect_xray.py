@@ -6,7 +6,9 @@ Labs ranked_keywords call (--no-labs skips). Per term: Google AI Mode and Perple
 ENGINES) and one Google organic top 10. Money only through ai_rival_map.Wallet. Client agnostic.
 Usage: prospect_xray.py --domain example.com [--name "Brand"] [--terms "t1,t2"] --out <dir>
        [--max-terms 4] [--cap 0.10] [--floor 5.00] [--location "United States"] [--no-labs]
-Writes <out>/xray.json and <out>/xray.html (inline CSS, no external assets)."""
+       [--engines google-ai-mode,perplexity-sonar,chatgpt] [--cache-dir DIR] [--call-timeout 45] [--cache-hours 24]  (a repeat run inside the window reuses clean answers at $0)
+One slow engine answer cannot hold the page: a call past --call-timeout seconds shows "no data" for that cell
+(DataForSEO may still bill it; the ledger records the attempt). Writes <out>/xray.json and <out>/xray.html (inline CSS, no external assets)."""
 import argparse, collections, concurrent.futures as cf, html, json, pathlib, re, sys, time, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ai_rival_map import ENGINES, Wallet, host, now, parse  # noqa: E402
@@ -124,12 +126,17 @@ def main():
     for f, kw in (("--domain", {"required": True}), ("--name", {"default": ""}), ("--terms", {"default": ""}),
                   ("--out", {"required": True}), ("--max-terms", {"type": int, "default": 4}),
                   ("--cap", {"type": float, "default": 0.10}), ("--floor", {"type": float, "default": 5.00}),
-                  ("--location", {"default": "United States"}), ("--no-labs", {"action": "store_true"})):
+                  ("--location", {"default": "United States"}), ("--no-labs", {"action": "store_true"}),
+                  ("--cache-dir", {"default": ""}), ("--engines", {"default": ",".join(ENGINES)}),
+                  ("--call-timeout", {"type": int, "default": 45}), ("--cache-hours", {"type": float, "default": 24.0})):
         ap.add_argument(f, **kw)
     a = ap.parse_args()
+    engines = [e.strip() for e in a.engines.split(",") if e.strip()]
+    if not engines or any(e not in ENGINES for e in engines):  # a typo must not fall back to every paid engine
+        raise SystemExit(f"--engines takes a comma list of: {', '.join(ENGINES)}")
     t0, own = time.time(), host("https://" + a.domain)
     brand = {own.split(".")[0]} | {w for w in re.findall(r"[a-z0-9]+", a.name.lower()) if w not in NOUNS | STOP | {"ai"}}
-    w = Wallet(a.cap, a.floor); print(f"balance start {w.start:.4f}, cap {a.cap:.2f}, floor {a.floor:.2f}")
+    w = Wallet(a.cap, a.floor, a.cache_dir or None, a.cache_hours, a.call_timeout); print(f"balance start {w.start:.4f}, cap {a.cap:.2f}, floor {a.floor:.2f}")
     page, labs, source = {}, [], "--terms"
     terms = [t.strip().lower() for t in a.terms.split(",") if t.strip()][:5]
     if not terms:
@@ -146,12 +153,12 @@ def main():
     print(f"terms ({source}): {terms}")
     if not terms:
         raise SystemExit("no money terms found on the home page or in ranked keywords; pass --terms")
-    jobs = [(t, e, *ENGINES[e]) for t in terms for e in ENGINES]
+    jobs = [(t, e, *ENGINES[e]) for t in terms for e in engines]
     jobs += [(t, "google-organic", ORGANIC, lambda q: {"keyword": q, "language_code": "en", "depth": 10,
               "location_name": a.location, "device": "desktop"}) for t in terms]
-    with cf.ThreadPoolExecutor(8) as ex:  # AI calls, then organic, so each 0.01 reserve fits the cap
+    with cf.ThreadPoolExecutor(min(len(jobs), 20)) as ex:  # every call at once: per-endpoint reserves fit the cap together
         call = lambda j: (j[0], j[1], w.post(f"{j[0]}.{j[1]}", j[2], j[3](j[0])))  # noqa: E731
-        res = list(ex.map(call, jobs[:-len(terms)])) + list(ex.map(call, jobs[-len(terms):]))
+        res = list(ex.map(call, jobs))
     rows = [score_term(t, res, own, a.name) for t in terms]
     for r in rows:
         r["moves"] = moves(r, a.name or own)

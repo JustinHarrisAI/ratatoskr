@@ -111,7 +111,9 @@ class FixTests(unittest.TestCase):
 
     def test_open_pr_guards(self):
         res = {"fixes": [], "stats": {"files_changed": ["a.html"]}}
-        self.assertFalse(fx.open_pr(P, Path("."), res, dry_run=True, env={})["ok"])
+        self.assertIn("site_repo", fx.open_pr(P, Path("."), res, dry_run=False, env={"GITHUB_TOKEN": "t"})["reason"])
+        norepo = fx.open_pr(P, Path("."), res, dry_run=True, env={})  # the preview works before site_repo is set
+        self.assertTrue(norepo["ok"] and norepo["files"] == ["a.html"] and "site_repo" in norepo["repo"])
         withrepo = profile(site_repo="acme/site")
         self.assertIn("GITHUB_TOKEN", fx.open_pr(withrepo, Path("."), res, dry_run=False, env={})["reason"])
         preview = fx.open_pr(withrepo, Path("."), res, dry_run=True, env={})  # a preview needs no token

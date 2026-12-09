@@ -16,7 +16,7 @@ Usage: ai_rival_map.py --keywords <keywords.md> --domain example.com --name "Exa
        --out <dir> [--all] [--runs 1] [--cap 2.00] [--floor 5.00] [--dry-run]
 Writes <out>/rival-map.json and <out>/rival-map.md. Client agnostic: the inputs supply every fact.
 """
-import argparse, base64, collections, json, os, pathlib, re, subprocess, tempfile, threading, urllib.parse  # noqa: E401
+import argparse, base64, collections, hashlib, json, os, pathlib, re, subprocess, tempfile, threading, urllib.parse  # noqa: E401
 import concurrent.futures as cf
 import datetime as dt
 
@@ -31,19 +31,27 @@ ENGINES = {
 }
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\((https?://[^)\s]+)\)")  # markdown links, not images
 EST = 0.01  # reserved per call before the real cost is known; observed 2026-11-30: 0.004 to 0.006
+# Per-endpoint reserves, a little above the observed price (2026-11-30 ledger), so a run can launch every call at
+# once without the cap refusing calls it could afford. Unknown endpoints keep the safe EST.
+EST_BY_PATH = {"/v3/serp/google/organic/live/advanced": 0.003, "/v3/serp/google/ai_mode/live/advanced": 0.005,
+               "/v3/ai_optimization/perplexity/llm_responses/live": 0.008,
+               "/v3/ai_optimization/chat_gpt/llm_scraper/live/advanced": 0.005,
+               "/v3/dataforseo_labs/google/ranked_keywords/live": 0.02}
 
 
 now = lambda: dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
 
 
 class Wallet:
-    def __init__(self, cap, floor):
+    def __init__(self, cap, floor, cache_dir=None, cache_hours=24, timeout=150):
         lg, pw = os.environ.get("DATAFORSEO_LOGIN"), os.environ.get("DATAFORSEO_PASSWORD")
         if not (lg and pw):
             raise SystemExit("no DataForSEO credentials in env")
         self.auth = "Basic " + base64.b64encode(f"{lg}:{pw}".encode()).decode()
         self.cap, self.floor, self.total, self.calls, self.blocked = cap, floor, 0.0, [], []
         self.lock = threading.Lock()
+        self.timeout = int(timeout)
+        self.cache_dir, self.cache_ttl = (pathlib.Path(cache_dir) if cache_dir else None), cache_hours * 3600
         self.start = self.balance()
 
     def http(self, method, path, body=None):
@@ -55,7 +63,7 @@ class Wallet:
             os.write(fd, json.dumps(body).encode()); os.close(fd)
             cfg.append(f'data-binary = "@{tmp}"')
         try:
-            r = subprocess.run(["curl", "-sS", "-m", "150", "-K", "-"], input="\n".join(cfg) + "\n",
+            r = subprocess.run(["curl", "-sS", "-m", str(self.timeout), "-K", "-"], input="\n".join(cfg) + "\n",
                                capture_output=True, text=True)
         finally:
             if tmp:
@@ -68,20 +76,30 @@ class Wallet:
         return self.http("GET", "/v3/appendix/user_data")["tasks"][0]["result"][0]["money"]["balance"]
 
     def post(self, name, path, task):
+        est = EST_BY_PATH.get(path, EST)
+        key = hashlib.sha256(json.dumps([path, task], sort_keys=True).encode()).hexdigest()[:24]
+        hit = self.cache_dir / f"{key}.json" if self.cache_dir else None
+        if hit and hit.is_file() and dt.datetime.now().timestamp() - hit.stat().st_mtime < self.cache_ttl:
+            with self.lock:
+                self.calls.append({"name": name, "utc": now(), "cost": 0.0, "status": "cache"})
+            return json.loads(hit.read_text())
         with self.lock:
-            if self.start - self.total - EST < self.floor:
+            if self.start - self.total - est < self.floor:
                 self.blocked.append({"name": name, "why": f"balance would drop under floor {self.floor:.2f}"}); return None
-            if self.total + EST > self.cap:
+            if self.total + est > self.cap:
                 self.blocked.append({"name": name, "why": f"run cap {self.cap:.2f} reached"}); return None
-            self.total += EST
+            self.total += est
         try:
             d = self.http("POST", path, [task])
-        except Exception as e:  # noqa: BLE001 (one attempt; no retry loops)
+        except Exception as e:  # noqa: BLE001 (one attempt, no retry loop)
             d = {"status_code": None, "status_message": str(e)[:150], "cost": 0.0}
         cost = float(d.get("cost") or 0.0)
         with self.lock:
-            self.total = round(self.total - EST + cost, 6)
+            self.total = round(self.total - est + cost, 6)
             self.calls.append({"name": name, "utc": now(), "cost": cost, "status": d.get("status_code")})
+        if hit and d.get("status_code") == 20000:  # only a clean answer is reused
+            hit.parent.mkdir(parents=True, exist_ok=True)
+            hit.write_text(json.dumps(d))
         return d
 
 
