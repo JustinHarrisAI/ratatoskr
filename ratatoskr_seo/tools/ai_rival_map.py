@@ -27,7 +27,7 @@ ENGINES = {
     "perplexity-sonar": ("/v3/ai_optimization/perplexity/llm_responses/live",
                          lambda q: {"user_prompt": q, "model_name": "sonar", "web_search": True}),
     "chatgpt": ("/v3/ai_optimization/chat_gpt/llm_scraper/live/advanced",
-                lambda q: {"keyword": q, "language_code": "en", "location_name": "United States", "web_search": True}),
+                lambda q: {"keyword": q, "language_code": "en", "location_name": "United States", "force_web_search": True}),
 }
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\((https?://[^)\s]+)\)")  # markdown links, not images
 EST = 0.01  # reserved per call before the real cost is known; observed 2026-11-30: 0.004 to 0.006
